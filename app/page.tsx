@@ -5,6 +5,7 @@ import { EditorialServices } from '@/components/EditorialServices';
 import { WordCountCalculator } from '@/components/WordCountCalculator';
 import { BeforeAfterComparison } from '@/components/BeforeAfterComparison';
 import { AboutAndTestimonials } from '@/components/AboutAndTestimonials';
+import { NewsletterSignup } from '@/components/NewsletterSignup';
 import { FaqAndContact } from '@/components/FaqAndContact';
 
 export default function HomePage() {
@@ -18,6 +19,7 @@ export default function HomePage() {
       <WordCountCalculator />
       <BeforeAfterComparison />
       <AboutAndTestimonials />
+      <NewsletterSignup />
       <Suspense fallback={null}>
         <FaqAndContact />
       </Suspense>

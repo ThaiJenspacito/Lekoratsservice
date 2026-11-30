@@ -16,6 +16,7 @@ import type {
   Locale,
   ManuscriptLanguage,
 } from '@/lib/i18n/types';
+import { FirebaseProvider } from './FirebaseProvider';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -151,7 +152,11 @@ export function Providers({
     prefillInquiry,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <FirebaseProvider>
+      <AppContext.Provider value={value}>{children}</AppContext.Provider>
+    </FirebaseProvider>
+  );
 }
 
 export function useApp(): AppContextValue {

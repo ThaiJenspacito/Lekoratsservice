@@ -132,6 +132,13 @@ export function Header() {
           >
             {t.nav.references}
           </Link>
+          <Link
+            href="/dashboard"
+            data-testid="header-dashboard-link"
+            className="min-h-[40px] inline-flex items-center font-semibold text-[#1B3B5A] hover:underline hover:underline-offset-4 transition-colors dark:text-sky-300 whitespace-nowrap shrink-0"
+          >
+            {t.dashboard.navLabel}
+          </Link>
         </nav>
 
         {/* Zone 3: Compact Language/Theme Controls + Single Primary CTA */}
@@ -224,6 +231,13 @@ export function Header() {
               className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
             >
               {t.nav.references}
+            </Link>
+            <Link
+              href="/dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-semibold text-[#1B3B5A] hover:bg-slate-100 dark:text-sky-300 dark:hover:bg-white/10"
+            >
+              {t.dashboard.navLabel}
             </Link>
 
             <div className="pt-2">

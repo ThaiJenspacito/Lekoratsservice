@@ -1,7 +1,9 @@
 import { SUPPORTED_LOCALES } from './config';
+import { dashboardTranslations } from './dashboard';
 import { audiobookTranslations, mediaTranslations } from './extensions';
 import { asianDictionaries } from './locales/asian';
 import { europeanDictionaries } from './locales/european';
+import { newsletterTranslations } from './newsletter';
 import type { BaseDictionary, Dictionary, Locale } from './types';
 
 export { SUPPORTED_LOCALES };
@@ -786,6 +788,8 @@ function mergeLocaleDictionary(locale: Locale): Dictionary {
       audiobooks: audiobookTranslations[locale],
     },
     media: mediaTranslations[locale],
+    newsletter: newsletterTranslations[locale],
+    dashboard: dashboardTranslations[locale],
   };
 }
 

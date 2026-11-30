@@ -30,6 +30,8 @@ export type CourseFormatId = 'selfEdit' | 'proCourse' | 'mentoredCohort';
 
 export type AudiobookPackageId = 'sample' | 'novella' | 'fullBook';
 
+export type NewsletterTopicId = 'bookReleases' | 'editingWorkshops';
+
 export type LocalizedText = {
   de: string;
   en: string;
@@ -89,6 +91,148 @@ export interface MediaDictionary {
   youtubeStats: string;
   youtubeVisitCta: string;
   youtubeWatchLabel: string;
+}
+
+export interface NewsletterDictionary {
+  kicker: string;
+  title: string;
+  subtitle: string;
+  cadenceNote: string;
+  highlights: string[];
+  topicsLabel: string;
+  topics: Record<
+    NewsletterTopicId,
+    {
+      label: string;
+      description: string;
+    }
+  >;
+  firstNameLabel: string;
+  firstNamePlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  consentLabel: string;
+  submitCta: string;
+  submittingLabel: string;
+  privacyNote: string;
+  errors: {
+    emailInvalid: string;
+    topicsRequired: string;
+    consentRequired: string;
+    serverError: string;
+  };
+  successTitle: string;
+  successBody: string;
+  selectedTopicsLabel: string;
+  resetButton: string;
+}
+
+export interface DashboardDictionary {
+  navLabel: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  signInTitle: string;
+  signInSubtitle: string;
+  signInButton: string;
+  signingInLabel: string;
+  signOutButton: string;
+  signedInAs: string;
+  privacyNote: string;
+  unverifiedWarning: string;
+  tabs: {
+    overview: string;
+    manuscripts: string;
+    orders: string;
+  };
+  kpis: {
+    activeProjects: string;
+    completedProjects: string;
+    wordsInPipeline: string;
+    totalOrders: string;
+    totalInvested: string;
+    averageProgress: string;
+  };
+  statusLabels: {
+    submitted: string;
+    in_review: string;
+    editing: string;
+    revision_ready: string;
+    completed: string;
+  };
+  orderStatusLabels: {
+    pending: string;
+    in_progress: string;
+    delivered: string;
+    cancelled: string;
+  };
+  paymentChannels: {
+    direct_invoice: string;
+    fiverr: string;
+  };
+  actions: {
+    addManuscript: string;
+    loadSampleWorkspace: string;
+    loadingSample: string;
+    editDetails: string;
+    advanceStage: string;
+    deleteDraft: string;
+    bookService: string;
+    cancelOrder: string;
+    confirmDelivery: string;
+    saveChanges: string;
+    cancel: string;
+    createOrderCta: string;
+  };
+  empty: {
+    manuscriptsTitle: string;
+    manuscriptsBody: string;
+    ordersTitle: string;
+    ordersBody: string;
+  };
+  form: {
+    modalTitleAdd: string;
+    modalTitleEdit: string;
+    titleLabel: string;
+    titlePlaceholder: string;
+    genreLabel: string;
+    languageLabel: string;
+    serviceTierLabel: string;
+    wordCountLabel: string;
+    draftVersionLabel: string;
+    fileNameLabel: string;
+    fileNamePlaceholder: string;
+    targetDateLabel: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    ndaLabel: string;
+    createInitialOrderLabel: string;
+    paymentChannelLabel: string;
+    estimatedFeeLabel: string;
+    errors: {
+      titleRequired: string;
+      wordCountInvalid: string;
+      fileNameRequired: string;
+      dateInvalid: string;
+    };
+  };
+  labels: {
+    words: string;
+    targetDate: string;
+    draft: string;
+    file: string;
+    ndaActive: string;
+    orderNumber: string;
+    manuscript: string;
+    service: string;
+    amount: string;
+    channel: string;
+    status: string;
+    delivery: string;
+    activeTimelineHeading: string;
+    recentOrdersHeading: string;
+    completedLockedNote: string;
+  };
 }
 
 export interface BaseDictionary {
@@ -365,4 +509,6 @@ export interface Dictionary extends BaseDictionary {
     audiobooks: AudiobookDictionary;
   };
   media: MediaDictionary;
+  newsletter: NewsletterDictionary;
+  dashboard: DashboardDictionary;
 }

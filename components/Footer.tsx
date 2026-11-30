@@ -97,6 +97,11 @@ export function Footer() {
                   {t.nav.about}
                 </Link>
               </li>
+              <li>
+                <Link href="/dashboard" className="font-medium text-[#1B3B5A] hover:underline dark:text-sky-300">
+                  {t.dashboard.navLabel}
+                </Link>
+              </li>
             </ul>
           </div>
 
