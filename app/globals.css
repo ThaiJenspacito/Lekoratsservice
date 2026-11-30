@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8f9fa;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .dark body {
+    background-color: #0b0f14;
+    color: #f1f5f9;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Precision Glassmorphism Surfaces */
+.glass-surface {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 8px 30px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.dark .glass-surface {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-nav {
+  background: rgba(248, 249, 250, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-nav {
+  background: rgba(11, 15, 20, 0.84);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* GPU-Accelerated 3D Book Geometry */
+.book-scene {
+  perspective: 1400px;
+}
+
+.book-object {
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.book-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book-pages-texture {
+  background: repeating-linear-gradient(
+    90deg,
+    #f3efe6 0px,
+    #f3efe6 2px,
+    #dfd8ca 2px,
+    #dfd8ca 3px
+  );
+}
+
+.dark .book-pages-texture {
+  background: repeating-linear-gradient(
+    90deg,
+    #dcd5c7 0px,
+    #dcd5c7 2px,
+    #bfb7a6 2px,
+    #bfb7a6 3px
+  );
+}
+
+/* Subtle architectural editorial paper grid backdrop */
+.editorial-grid-bg {
+  background-image: radial-gradient(rgba(27, 59, 90, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .editorial-grid-bg {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-object,
+  .tilt-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

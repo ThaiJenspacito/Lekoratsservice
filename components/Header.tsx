@@ -1,0 +1,243 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useApp } from './Providers';
+import type { BookCategoryId } from '@/lib/i18n/types';
+
+const CATEGORY_ORDER: BookCategoryId[] = [
+  'belletristik',
+  'sachbuch',
+  'ratgeber',
+  'kurzgeschichten',
+  'malbuecher',
+  'comics',
+];
+
+export function Header() {
+  const { t, theme, toggleTheme } = useApp();
+  const [booksMenuOpen, setBooksMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setBooksMenuOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setBooksMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  return (
+    <header className="glass-nav sticky top-0 z-40 transition-colors">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:gap-8">
+        {/* Zone 1: Single-line Brand Wordmark */}
+        <Link
+          href="/"
+          className="font-serif text-xl font-semibold tracking-tight text-slate-900 transition-colors hover:text-[#1B3B5A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B3B5A] dark:text-slate-100 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
+        >
+          {t.meta.siteName}
+        </Link>
+
+        {/* Zone 2: Clean Single-Line Navigation Links */}
+        <nav
+          aria-label="Primary"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-700 dark:text-slate-300"
+        >
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setBooksMenuOpen((prev) => !prev)}
+              aria-expanded={booksMenuOpen}
+              aria-haspopup="menu"
+              className="inline-flex min-h-[40px] items-center gap-1 text-slate-700 transition-colors hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B3B5A] dark:text-slate-300 dark:hover:text-white whitespace-nowrap shrink-0"
+            >
+              <span>{t.nav.books}</span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-150 ${
+                  booksMenuOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {booksMenuOpen && (
+              <div
+                role="menu"
+                className="glass-surface absolute left-0 top-full mt-2 w-[34rem] rounded-xl p-3 shadow-xl"
+              >
+                <div className="divide-y divide-slate-200/70 dark:divide-white/10">
+                  <div className="grid grid-cols-2 gap-1 pb-2">
+                    {CATEGORY_ORDER.map((categoryId) => (
+                      <Link
+                        key={categoryId}
+                        role="menuitem"
+                        href={`/books?category=${categoryId}`}
+                        onClick={() => setBooksMenuOpen(false)}
+                        className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-[#1B3B5A] dark:hover:bg-white/10"
+                      >
+                        <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          {t.categories[categoryId].label}
+                        </div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                          {t.categories[categoryId].description}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="pt-2">
+                    <Link
+                      role="menuitem"
+                      href="/books"
+                      onClick={() => setBooksMenuOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#1B3B5A] transition-colors hover:bg-slate-900/5 dark:text-sky-300 dark:hover:bg-white/10"
+                    >
+                      {t.nav.allBooks} →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            href="/#services"
+            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
+          >
+            {t.nav.editing}
+          </Link>
+          <Link
+            href="/#about"
+            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
+          >
+            {t.nav.about}
+          </Link>
+          <Link
+            href="/#references"
+            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
+          >
+            {t.nav.references}
+          </Link>
+        </nav>
+
+        {/* Zone 3: Compact Language/Theme Controls + Single Primary CTA */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <LanguageSwitcher />
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === 'light' ? t.nav.switchThemeToDark : t.nav.switchThemeToLight
+            }
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 shrink-0"
+          >
+            {theme === 'light' ? (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <Link
+            href="/#contact"
+            className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#1B3B5A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap shrink-0"
+          >
+            {t.nav.requestEditing}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-800 md:hidden dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-100"
+          >
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile"
+          className="border-t border-slate-200/80 bg-white/95 px-4 pb-5 pt-3 backdrop-blur-xl md:hidden dark:border-white/10 dark:bg-slate-950/95"
+        >
+          <div className="space-y-1">
+            <Link
+              href="/books"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-semibold text-slate-900 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/10"
+            >
+              <span>{t.nav.allBooks}</span>
+            </Link>
+
+            <div className="grid grid-cols-2 gap-1.5 px-2 pb-2 pt-1">
+              {CATEGORY_ORDER.map((categoryId) => (
+                <Link
+                  key={categoryId}
+                  href={`/books?category=${categoryId}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-lg border border-slate-200/80 px-3 text-sm text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
+                >
+                  {t.categories[categoryId].label}
+                </Link>
+              ))}
+            </div>
+
+            <Link
+              href="/#services"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              {t.nav.editing}
+            </Link>
+            <Link
+              href="/#about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              {t.nav.about}
+            </Link>
+            <Link
+              href="/#references"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              {t.nav.references}
+            </Link>
+
+            <div className="pt-2">
+              <Link
+                href="/#contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-[46px] w-full items-center justify-center rounded-lg bg-[#1B3B5A] px-4 text-sm font-semibold text-white dark:bg-slate-100 dark:text-slate-950"
+              >
+                {t.nav.requestEditing}
+              </Link>
+            </div>
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}
