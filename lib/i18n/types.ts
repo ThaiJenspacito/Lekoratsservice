@@ -169,6 +169,7 @@ export interface DashboardDictionary {
   paymentChannels: {
     direct_invoice: string;
     fiverr: string;
+    stripe: string;
   };
   actions: {
     addManuscript: string;
@@ -178,6 +179,7 @@ export interface DashboardDictionary {
     advanceStage: string;
     deleteDraft: string;
     bookService: string;
+    payWithStripe: string;
     cancelOrder: string;
     confirmDelivery: string;
     saveChanges: string;
@@ -504,6 +506,53 @@ export interface BaseDictionary {
   };
 }
 
+export interface StripeDictionary {
+  payWithStripeCta: string;
+  buyDirectStripeCta: string;
+  bookAndPayCta: string;
+  modalEyebrow: string;
+  modalTitle: string;
+  modalSubtitle: string;
+  orderSummaryHeading: string;
+  totalLabel: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  emailHint: string;
+  proceedCta: string;
+  creatingSessionLabel: string;
+  redirectingTitle: string;
+  redirectingBody: string;
+  openStripeDirectCta: string;
+  cancelCta: string;
+  fallbackInquiryCta: string;
+  securityBadges: string[];
+  notConfiguredTitle: string;
+  notConfiguredBody: string;
+  genericError: string;
+  successKicker: string;
+  successTitle: string;
+  successSubtitle: string;
+  verifyingPaymentLabel: string;
+  verificationFailedTitle: string;
+  verificationFailedBody: string;
+  receiptHeading: string;
+  receiptSessionLabel: string;
+  receiptStatusLabel: string;
+  receiptPaidBadge: string;
+  receiptPendingBadge: string;
+  receiptAmountLabel: string;
+  receiptEmailLabel: string;
+  receiptItemsLabel: string;
+  dashboardSyncedNote: string;
+  backToDashboardCta: string;
+  backToHomeCta: string;
+  backToBooksCta: string;
+  cancelKicker: string;
+  cancelTitle: string;
+  cancelSubtitle: string;
+  returnPreviousCta: string;
+}
+
 export interface Dictionary extends BaseDictionary {
   services: BaseDictionary['services'] & {
     audiobooks: AudiobookDictionary;
@@ -511,4 +560,5 @@ export interface Dictionary extends BaseDictionary {
   media: MediaDictionary;
   newsletter: NewsletterDictionary;
   dashboard: DashboardDictionary;
+  stripe: StripeDictionary;
 }

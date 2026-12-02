@@ -26,7 +26,7 @@ export type ManuscriptServiceTier =
 
 export type OrderStatus = 'pending' | 'in_progress' | 'delivered' | 'cancelled';
 
-export type PaymentChannel = 'direct_invoice' | 'fiverr';
+export type PaymentChannel = 'direct_invoice' | 'fiverr' | 'stripe';
 
 export interface ManuscriptRecord {
   id: string;

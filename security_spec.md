@@ -8,7 +8,7 @@
 5. **Relational Integrity for Orders**: Creating a `ServiceOrder` requires `exists(/databases/$(database)/documents/users/$(userId)/manuscripts/$(incoming().manuscriptId))` so orphaned orders cannot be written.
 6. **Immutability & Temporal Integrity**: `ownerId`, `uid`, `orderNumber`, `manuscriptId`, and `createdAt` cannot be modified after creation. `createdAt == request.time` on create; `updatedAt == request.time` on create and update.
 7. **Terminal State Locking**: A manuscript with `status == 'completed'` and an order with `status in ['delivered', 'cancelled']` cannot be mutated further.
-8. **Action-Based Updates & Strict Keys**: Every create enforces `keys().hasAll(...) && keys().hasOnly(...)`; every update enforces `isValid[Entity](incoming())` plus action-scoped `incoming().diff(existing()).affectedKeys().hasOnly(...)`.
+8. **Action-Based Updates & Strict Keys**: Every create enforces `keys().hasAll(...) && keys().hasOnly(...)`; every update enforces `isValid[Entity](incoming())` plus action-scoped `incoming().diff(existing()).affectedKeys().hasOnly(...)`. On orders, `paymentChannel` is restricted to `['direct_invoice', 'fiverr', 'stripe']`, and transitioning `pending -> in_progress` requires `incoming().paymentChannel == 'stripe'` with only `['status', 'paymentChannel', 'updatedAt']` modified.
 
 ## 2. The "Dirty Dozen" Attack Payloads (All MUST fail with PERMISSION_DENIED)
 1. **Unauthenticated Read/Write**: Reading `/users/uidA/manuscripts/ms1` with `request.auth == null`.

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import {
   Check,
+  CreditCard,
   ExternalLink,
   ArrowRight,
   Palette,
@@ -65,7 +66,7 @@ const COVER_SHOWCASE_SAMPLES = [
 ];
 
 export function EditorialServices() {
-  const { locale, t, prefillInquiry } = useApp();
+  const { locale, t, prefillInquiry, openStripeCheckout } = useApp();
   const contentLocale = getContentLocale(locale);
   const [selectedCoverScope, setSelectedCoverScope] =
     useState<CoverPackageId>('printBundle');
@@ -428,12 +429,29 @@ export function EditorialServices() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                data-testid="request-cover-design-btn"
-                onClick={handleRequestCoverDesign}
+                data-testid="pay-cover-stripe-btn"
+                onClick={() =>
+                  openStripeCheckout({
+                    kind: 'cover',
+                    coverScope: selectedCoverScope,
+                    locale,
+                    returnPath: '/',
+                  })
+                }
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#1B3B5A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap"
               >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                <span>{t.stripe.bookAndPayCta}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="request-cover-design-btn"
+                onClick={handleRequestCoverDesign}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/85 px-4 py-2.5 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/20 dark:bg-slate-950/60 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+              >
                 <span>{t.services.coverDesign.requestCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
               {/* TODO: Replace with live Fiverr Book Cover gig URL in lib/books.ts */}
@@ -587,15 +605,32 @@ export function EditorialServices() {
               {activeCourseFormatCopy.summary}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-testid="pay-course-stripe-btn"
+                onClick={() =>
+                  openStripeCheckout({
+                    kind: 'course',
+                    courseFormat: selectedCourseFormat,
+                    locale,
+                    returnPath: '/',
+                  })
+                }
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#1B3B5A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap"
+              >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                <span>{t.stripe.bookAndPayCta}</span>
+              </button>
+
               <button
                 type="button"
                 data-testid="request-course-btn"
                 onClick={handleRequestCourse}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#1B3B5A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/85 px-4 py-2.5 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/20 dark:bg-slate-950/60 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
               >
                 <span>{t.services.courses.requestCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 {t.services.courses.certificateNote}
@@ -738,12 +773,29 @@ export function EditorialServices() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                data-testid="request-audiobook-btn"
-                onClick={handleRequestAudiobook}
+                data-testid="pay-audiobook-stripe-btn"
+                onClick={() =>
+                  openStripeCheckout({
+                    kind: 'audiobook',
+                    audiobookScope: selectedAudiobookScope,
+                    locale,
+                    returnPath: '/',
+                  })
+                }
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#1B3B5A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap"
               >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                <span>{t.stripe.bookAndPayCta}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="request-audiobook-btn"
+                onClick={handleRequestAudiobook}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/85 px-4 py-2.5 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/20 dark:bg-slate-950/60 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+              >
                 <span>{t.services.audiobooks.requestCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
               {/* TODO: Replace with live Fiverr Audiobook gig URL in lib/books.ts */}

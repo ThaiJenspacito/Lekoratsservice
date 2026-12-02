@@ -211,7 +211,7 @@ service cloud.firestore {
         && data.status is string
         && data.status in ['pending', 'in_progress', 'delivered', 'cancelled']
         && data.paymentChannel is string
-        && data.paymentChannel in ['direct_invoice', 'fiverr']
+        && data.paymentChannel in ['direct_invoice', 'fiverr', 'stripe']
         && isValidDateString(data.estimatedDeliveryDate)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -342,7 +342,13 @@ service cloud.firestore {
               && incoming().status == 'cancelled'
               && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
             ||
-            // Action 2: Confirm order fulfillment delivery
+            // Action 2: Transition pending order to in_progress after Stripe Checkout confirmation
+            (existing().status == 'pending'
+              && incoming().status == 'in_progress'
+              && incoming().paymentChannel == 'stripe'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentChannel', 'updatedAt']))
+            ||
+            // Action 3: Confirm order fulfillment delivery
             (existing().status == 'in_progress'
               && incoming().status == 'delivered'
               && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))

@@ -210,8 +210,8 @@
         },
         "paymentChannel": {
           "type": "string",
-          "enum": ["direct_invoice", "fiverr"],
-          "description": "Booking channel used for this order."
+          "enum": ["direct_invoice", "fiverr", "stripe"],
+          "description": "Booking or payment channel used for this order."
         },
         "estimatedDeliveryDate": {
           "type": "string",

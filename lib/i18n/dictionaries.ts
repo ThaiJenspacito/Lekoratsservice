@@ -4,6 +4,7 @@ import { audiobookTranslations, mediaTranslations } from './extensions';
 import { asianDictionaries } from './locales/asian';
 import { europeanDictionaries } from './locales/european';
 import { newsletterTranslations } from './newsletter';
+import { stripeTranslations } from './stripe';
 import type { BaseDictionary, Dictionary, Locale } from './types';
 
 export { SUPPORTED_LOCALES };
@@ -110,7 +111,7 @@ const coreDictionaries: Record<'de' | 'en', BaseDictionary> = {
       buyDirect: 'Direkt bestellen (Signiert)',
       buyAmazon: 'Bei Amazon ansehen',
       buyThalia: 'Bei Thalia bestellen',
-      checkoutNote: 'Hinweis: Direkte Checkout- und Buchhandels-Links sind als integrationsfertige Platzhalter markiert.',
+      checkoutNote: 'Sichere Direktbestellung über Stripe Checkout (Karte, Apple Pay, SEPA) — verschlüsselt und ohne Kontopflicht.',
       metadataHeading: 'Bibliografische Angaben',
       metaFields: {
         pages: 'Umfang',
@@ -491,7 +492,7 @@ const coreDictionaries: Record<'de' | 'en', BaseDictionary> = {
       buyDirect: 'Order direct (Signed)',
       buyAmazon: 'View on Amazon',
       buyThalia: 'Order via Thalia',
-      checkoutNote: 'Note: Direct checkout and bookstore links are structured as integration-ready placeholders.',
+      checkoutNote: 'Secure direct checkout powered by Stripe (Card, Apple Pay, SEPA) — encrypted and no account required.',
       metadataHeading: 'Bibliographic Details',
       metaFields: {
         pages: 'Length',
@@ -790,6 +791,7 @@ function mergeLocaleDictionary(locale: Locale): Dictionary {
     media: mediaTranslations[locale],
     newsletter: newsletterTranslations[locale],
     dashboard: dashboardTranslations[locale],
+    stripe: stripeTranslations[locale],
   };
 }
 

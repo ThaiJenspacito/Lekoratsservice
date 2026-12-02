@@ -6,8 +6,8 @@ import {
   ArrowLeft,
   BookOpen,
   ChevronRight,
+  CreditCard,
   ExternalLink,
-  ShoppingBag,
 } from 'lucide-react';
 import { BOOKS, type Book, type BookFormatOption } from '@/lib/books';
 import { formatEuro, getRelatedBooks } from '@/lib/catalog';
@@ -22,7 +22,7 @@ interface BookDetailViewProps {
 }
 
 export function BookDetailView({ book }: BookDetailViewProps) {
-  const { locale, t } = useApp();
+  const { locale, t, openStripeCheckout } = useApp();
   const [selectedFormat, setSelectedFormat] = useState<BookFormatOption>(
     book.formats[0]
   );
@@ -157,14 +157,24 @@ export function BookDetailView({ book }: BookDetailViewProps) {
                   <span>{t.bookDetail.openSample}</span>
                 </button>
 
-                {/* TODO: Wire direct signed-copy checkout link (e.g. Stripe Checkout / Shopify) */}
-                <Link
-                  href="/#contact"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/90 px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-white/20 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                <button
+                  type="button"
+                  data-testid="book-buy-stripe-btn"
+                  onClick={() =>
+                    openStripeCheckout({
+                      kind: 'book',
+                      bookSlug: book.slug,
+                      bookFormat: selectedFormat.type,
+                      quantity: 1,
+                      locale,
+                      returnPath: `/books/${book.slug}`,
+                    })
+                  }
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-[#1B3B5A] bg-white/95 px-5 py-2.5 text-sm font-semibold text-[#1B3B5A] transition-colors hover:bg-[#1B3B5A] hover:text-white dark:border-sky-300/60 dark:bg-slate-950 dark:text-sky-200 dark:hover:bg-sky-300 dark:hover:text-slate-950 whitespace-nowrap"
                 >
-                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.bookDetail.buyDirect}</span>
-                </Link>
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.stripe.buyDirectStripeCta}</span>
+                </button>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-slate-200/80 pt-4 text-xs font-medium text-slate-600 dark:border-white/10 dark:text-slate-300">

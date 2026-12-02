@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardList,
+  CreditCard,
   Edit3,
   FileText,
   FolderKanban,
@@ -104,7 +105,7 @@ function createDefaultForm(): ManuscriptFormInput {
 }
 
 export function AuthorDashboard() {
-  const { locale, t } = useApp();
+  const { locale, t, openStripeCheckout } = useApp();
   const {
     user,
     authReady,
@@ -1280,16 +1281,42 @@ export function AuthorDashboard() {
                         </td>
                         <td className="py-3.5 text-right">
                           {ord.status === 'pending' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleOrderStatusAction(ord, 'cancelled')
-                              }
-                              disabled={busyId === ord.id}
-                              className="inline-flex min-h-[34px] items-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-white/20 dark:bg-slate-900 dark:text-slate-200"
-                            >
-                              {d.actions.cancelOrder}
-                            </button>
+                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                              {ord.serviceTier !== 'course' && (
+                                <button
+                                  type="button"
+                                  data-testid="dashboard-pay-stripe-btn"
+                                  onClick={() =>
+                                    openStripeCheckout({
+                                      kind: 'dashboard_order',
+                                      orderId: ord.id,
+                                      orderNumber: ord.orderNumber,
+                                      manuscriptTitle: ord.manuscriptTitle,
+                                      serviceTier: ord.serviceTier as ManuscriptServiceTier,
+                                      wordCount: ord.wordCount,
+                                      language: locale === 'de' ? 'de' : 'en',
+                                      locale,
+                                      customerEmail: user?.email ?? undefined,
+                                      returnPath: '/dashboard',
+                                    })
+                                  }
+                                  className="inline-flex min-h-[34px] items-center gap-1 rounded-md bg-[#1B3B5A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#132B42] dark:bg-slate-100 dark:text-slate-950"
+                                >
+                                  <CreditCard className="h-3 w-3" aria-hidden="true" />
+                                  <span>{d.actions.payWithStripe}</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOrderStatusAction(ord, 'cancelled')
+                                }
+                                disabled={busyId === ord.id}
+                                className="inline-flex min-h-[34px] items-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-white/20 dark:bg-slate-900 dark:text-slate-200"
+                              >
+                                {d.actions.cancelOrder}
+                              </button>
+                            </div>
                           )}
                           {ord.status === 'in_progress' && (
                             <button
@@ -1605,6 +1632,9 @@ export function AuthorDashboard() {
                         aria-label={d.form.paymentChannelLabel}
                         className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 dark:border-white/15 dark:bg-slate-950 dark:text-slate-100"
                       >
+                        <option value="stripe">
+                          {d.paymentChannels.stripe}
+                        </option>
                         <option value="direct_invoice">
                           {d.paymentChannels.direct_invoice}
                         </option>
@@ -1714,6 +1744,9 @@ export function AuthorDashboard() {
                   }
                   className="mt-1.5 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 dark:border-white/15 dark:bg-slate-900 dark:text-slate-100"
                 >
+                  <option value="stripe">
+                    {d.paymentChannels.stripe}
+                  </option>
                   <option value="direct_invoice">
                     {d.paymentChannels.direct_invoice}
                   </option>

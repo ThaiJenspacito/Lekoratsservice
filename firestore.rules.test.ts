@@ -64,10 +64,16 @@ describe('Firestore Security Rules & Blueprint Invariants (Dirty Dozen Guard)', 
     );
   });
 
-  it('synchronizes maxLength bounds between firebase-blueprint.json and firestore.rules', () => {
+  it('synchronizes maxLength bounds and stripe payment channel between blueprint and rules', () => {
     assert.equal(blueprint.entities.ManuscriptProject.properties.title.maxLength, 140);
     assert.equal(blueprint.entities.ManuscriptProject.properties.notes.maxLength, 1500);
     assert.match(rulesContent, /data\.title\.size\(\)\s*<=\s*140/);
     assert.match(rulesContent, /data\.notes\.size\(\)\s*<=\s*1500/);
+    assert.match(rulesContent, /data\.paymentChannel in \['direct_invoice', 'fiverr', 'stripe'\]/);
+    assert.match(
+      rulesContent,
+      /incoming\(\)\.paymentChannel\s*==\s*'stripe'[\s\S]*affectedKeys\(\)\.hasOnly\(\['status', 'paymentChannel', 'updatedAt'\]\)/
+    );
   });
 });
+

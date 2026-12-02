@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, CreditCard } from 'lucide-react';
 import { getContentLocale, getIntlLocale } from '@/lib/i18n/config';
 import {
   buildBookingHref,
@@ -16,7 +16,7 @@ const TIERS: ServiceTierId[] = ['basic', 'standard', 'premium'];
 const WORD_PRESETS = [5000, 15000, 35000, 60000, 90000];
 
 export function WordCountCalculator() {
-  const { locale, t, prefillInquiry } = useApp();
+  const { locale, t, prefillInquiry, openStripeCheckout } = useApp();
   const [wordCount, setWordCount] = useState<number>(20000);
   const [tier, setTier] = useState<ServiceTierId>('standard');
   const [manuscriptLang, setManuscriptLang] = useState<ManuscriptLanguage>('en');
@@ -371,12 +371,34 @@ export function WordCountCalculator() {
               </p>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 space-y-2.5">
+              <button
+                type="button"
+                data-testid="calculator-pay-stripe-btn"
+                onClick={() =>
+                  openStripeCheckout({
+                    kind: 'editorial',
+                    serviceTier: tier,
+                    wordCount: clampWordCount(wordCount),
+                    language: manuscriptLang,
+                    express,
+                    includeCover,
+                    includeMentoring,
+                    locale,
+                    returnPath: '/',
+                  })
+                }
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#1B3B5A] px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white"
+              >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                <span>{t.stripe.bookAndPayCta}</span>
+              </button>
+
               <Link
                 href={bookingHref}
                 onClick={handleBookNowClick}
                 data-testid="calculator-book-now"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#1B3B5A] px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/85 px-5 py-2.5 text-center text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/20 dark:bg-slate-950/60 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 {transferred ? (
                   <>

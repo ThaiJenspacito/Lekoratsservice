@@ -46,6 +46,7 @@ const enDashboard: DashboardDictionary = {
   paymentChannels: {
     direct_invoice: 'Direct Studio Invoice',
     fiverr: 'Fiverr Escrow',
+    stripe: 'Stripe Checkout (Card / SEPA)',
   },
   actions: {
     addManuscript: 'Add Manuscript',
@@ -55,6 +56,7 @@ const enDashboard: DashboardDictionary = {
     advanceStage: 'Advance Stage',
     deleteDraft: 'Remove Draft',
     bookService: 'Order Service',
+    payWithStripe: 'Pay via Stripe',
     cancelOrder: 'Cancel Order',
     confirmDelivery: 'Mark Delivered',
     saveChanges: 'Save Manuscript',
@@ -162,6 +164,7 @@ const deDashboard: DashboardDictionary = {
   paymentChannels: {
     direct_invoice: 'Direktrechnung Studio',
     fiverr: 'Fiverr Treuhand',
+    stripe: 'Stripe Checkout (Karte / SEPA)',
   },
   actions: {
     addManuscript: 'Manuskript hinzufügen',
@@ -171,6 +174,7 @@ const deDashboard: DashboardDictionary = {
     advanceStage: 'Nächste Phase',
     deleteDraft: 'Entwurf entfernen',
     bookService: 'Service beauftragen',
+    payWithStripe: 'Mit Stripe zahlen',
     cancelOrder: 'Stornieren',
     confirmDelivery: 'Als geliefert markieren',
     saveChanges: 'Manuskript speichern',

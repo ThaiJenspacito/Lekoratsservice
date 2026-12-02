@@ -16,7 +16,9 @@ import type {
   Locale,
   ManuscriptLanguage,
 } from '@/lib/i18n/types';
+import type { StripeCheckoutRequest } from '@/lib/stripe-checkout';
 import { FirebaseProvider } from './FirebaseProvider';
+import { StripeCheckoutModal } from './StripeCheckoutModal';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -36,6 +38,7 @@ interface AppContextValue {
   toggleTheme: () => void;
   inquiryPrefill: InquiryPrefill | null;
   prefillInquiry: (data: Omit<InquiryPrefill, 'timestamp'>) => void;
+  openStripeCheckout: (request: StripeCheckoutRequest) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -104,6 +107,9 @@ export function Providers({
     () => 'light' as ThemeMode
   );
   const [inquiryPrefill, setInquiryPrefill] = useState<InquiryPrefill | null>(null);
+  const [stripeRequest, setStripeRequest] = useState<StripeCheckoutRequest | null>(
+    null
+  );
 
   useEffect(() => {
     hydrateThemeFromStorage();
@@ -142,6 +148,14 @@ export function Providers({
     setInquiryPrefill({ ...data, timestamp: Date.now() });
   }, []);
 
+  const openStripeCheckout = useCallback((request: StripeCheckoutRequest) => {
+    setStripeRequest(request);
+  }, []);
+
+  const closeStripeCheckout = useCallback(() => {
+    setStripeRequest(null);
+  }, []);
+
   const value: AppContextValue = {
     locale,
     setLocale,
@@ -150,11 +164,18 @@ export function Providers({
     toggleTheme,
     inquiryPrefill,
     prefillInquiry,
+    openStripeCheckout,
   };
 
   return (
     <FirebaseProvider>
-      <AppContext.Provider value={value}>{children}</AppContext.Provider>
+      <AppContext.Provider value={value}>
+        {children}
+        <StripeCheckoutModal
+          request={stripeRequest}
+          onClose={closeStripeCheckout}
+        />
+      </AppContext.Provider>
     </FirebaseProvider>
   );
 }
