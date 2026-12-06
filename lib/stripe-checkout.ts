@@ -31,6 +31,12 @@ import {
   type CartItem,
 } from './shop';
 import {
+  PRICING_CONFIG,
+  getCreditPackageById,
+  getFixedPriceOfferById,
+  type CreditPackageId,
+} from './automated-lektorat';
+import {
   PLATFORM_PRICING_TIERS,
   getPlatformSkillById,
   isValidPlatformPricingTier,
@@ -103,6 +109,20 @@ export type StripeCheckoutRequest =
   | {
       kind: 'shop_cart';
       items: CartItem[];
+      locale?: Locale;
+      customerEmail?: string;
+      returnPath?: string;
+    }
+  | {
+      kind: 'wallet_topup';
+      packageId: CreditPackageId;
+      locale?: Locale;
+      customerEmail?: string;
+      returnPath?: string;
+    }
+  | {
+      kind: 'fixed_world_offer';
+      offerId: string;
       locale?: Locale;
       customerEmail?: string;
       returnPath?: string;
@@ -886,6 +906,100 @@ export function resolveStripeCheckoutQuote(
             itemCount: String(summary.itemCount),
             lineCount: String(summary.items.length),
             hasPhysicalItems: summary.hasPhysicalItems ? 'true' : 'false',
+          },
+          safeReturnPath,
+          customerEmail,
+        },
+      };
+    }
+
+    case 'wallet_topup': {
+      const pkg =
+        typeof input.packageId === 'string'
+          ? getCreditPackageById(input.packageId.trim())
+          : undefined;
+      if (!pkg) {
+        return {
+          ok: false,
+          error: 'Ungültiges Guthaben-Paket für die Wallet-Aufladung.',
+        };
+      }
+      const unitAmountCents = Math.round(pkg.priceEur * 100);
+      const title = `${pkg.numberLabel}: „${pkg.title}“ — ${pkg.credits.toLocaleString('de-DE')} Credits`;
+      const subtitle =
+        pkg.bonusCredits > 0
+          ? `Gutschrift: ${pkg.credits.toLocaleString('de-DE')} Credits (inkl. ${pkg.bonusCredits} Bonus-Credits) · ${PRICING_CONFIG.taxNotice}`
+          : `Gutschrift: ${pkg.credits.toLocaleString('de-DE')} Credits · ${PRICING_CONFIG.taxNotice}`;
+
+      return {
+        ok: true,
+        quote: {
+          kind: 'wallet_topup',
+          title,
+          subtitle,
+          currency: 'eur',
+          totalEur: pkg.priceEur,
+          totalCents: unitAmountCents,
+          deliverySummary:
+            'Sofortige Gutschrift im Lektorats-Wallet nach Zahlungsbestätigung · Gemäß § 19 UStG umsatzsteuerfrei',
+          lineItems: [
+            {
+              name: title,
+              description: `${pkg.targetAudience} (${PRICING_CONFIG.taxNotice})`,
+              unitAmountCents,
+              quantity: 1,
+            },
+          ],
+          metadata: {
+            itemKind: 'wallet_topup',
+            packageId: pkg.id,
+            credits: String(pkg.credits),
+            bonusCredits: String(pkg.bonusCredits),
+          },
+          safeReturnPath,
+          customerEmail,
+        },
+      };
+    }
+
+    case 'fixed_world_offer': {
+      const resolved =
+        typeof input.offerId === 'string'
+          ? getFixedPriceOfferById(input.offerId.trim())
+          : undefined;
+      if (!resolved) {
+        return {
+          ok: false,
+          error: 'Angefordertes Komplettpaket wurde nicht gefunden.',
+        };
+      }
+      const { world, offer } = resolved;
+      const unitAmountCents = Math.round(offer.priceEur * 100);
+      const title = `${offer.title} (${world.tabLabel})`;
+      const subtitle = `${offer.scopeLabel} · ${offer.turnaroundLabel} · ${PRICING_CONFIG.taxNotice}`;
+
+      return {
+        ok: true,
+        quote: {
+          kind: 'fixed_world_offer',
+          title,
+          subtitle,
+          currency: 'eur',
+          totalEur: offer.priceEur,
+          totalCents: unitAmountCents,
+          deliverySummary: `${offer.turnaroundLabel} · ${PRICING_CONFIG.taxNotice}`,
+          lineItems: [
+            {
+              name: title,
+              description: `${offer.description} (${offer.scopeLabel})`,
+              unitAmountCents,
+              quantity: 1,
+            },
+          ],
+          metadata: {
+            itemKind: 'fixed_world_offer',
+            worldId: world.id,
+            offerId: offer.id,
           },
           safeReturnPath,
           customerEmail,

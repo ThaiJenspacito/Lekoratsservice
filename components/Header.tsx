@@ -2,7 +2,12 @@
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react';
+import { ChevronDown, Menu, Moon, ShoppingBag, Sun, Wallet, X } from 'lucide-react';
+import {
+  creditsToEuro,
+  formatDeCredits,
+  formatDeEuro,
+} from '@/lib/automated-lektorat';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useApp } from './Providers';
 import type { BookCategoryId } from '@/lib/i18n/types';
@@ -19,13 +24,23 @@ const CATEGORY_ORDER: BookCategoryId[] = [
 ];
 
 export function Header() {
-  const { t, theme, toggleTheme, cartSummary, openCart } = useApp();
+  const {
+    t,
+    theme,
+    toggleTheme,
+    cartSummary,
+    openCart,
+    walletCredits,
+    openWalletTopUpModal,
+  } = useApp();
   const isHydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false
   );
   const displayCartCount = isHydrated ? cartSummary.itemCount : 0;
+  const walletEuroLabel = formatDeEuro(creditsToEuro(walletCredits));
+  const walletCreditsLabel = formatDeCredits(walletCredits);
   const [booksMenuOpen, setBooksMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -52,11 +67,11 @@ export function Header() {
 
   return (
     <header className="glass-nav sticky top-0 z-40 transition-colors">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 md:gap-6 lg:gap-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1.5 px-3 sm:px-6 md:gap-4 lg:gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           href="/"
-          className="font-serif text-lg sm:text-xl font-semibold tracking-tight text-slate-900 transition-colors hover:text-[#1B3B5A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B3B5A] dark:text-slate-100 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
+          className="font-serif text-sm sm:text-xl font-semibold tracking-tight text-slate-900 transition-colors hover:text-[#1B3B5A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B3B5A] dark:text-slate-100 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
         >
           {t.meta.siteName}
         </Link>
@@ -64,7 +79,7 @@ export function Header() {
         {/* Zone 2: Clean Single-Line Navigation Links */}
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-700 dark:text-slate-300"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-slate-700 dark:text-slate-300"
         >
           <div className="relative" ref={dropdownRef}>
             <button
@@ -123,6 +138,13 @@ export function Header() {
           </div>
 
           <Link
+            href="/#lektorat-kalkulator"
+            data-testid="header-lektorat-hub-link"
+            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
+          >
+            Lektorat-Kalkulator
+          </Link>
+          <Link
             href="/shop"
             data-testid="header-shop-link"
             className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
@@ -136,12 +158,6 @@ export function Header() {
             {t.nav.editing}
           </Link>
           <Link
-            href="/#about"
-            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
-          >
-            {t.nav.about}
-          </Link>
-          <Link
             href="/dashboard"
             data-testid="header-dashboard-link"
             className="min-h-[40px] inline-flex items-center font-semibold text-[#1B3B5A] hover:underline hover:underline-offset-4 transition-colors dark:text-sky-300 whitespace-nowrap shrink-0"
@@ -150,8 +166,31 @@ export function Header() {
           </Link>
         </nav>
 
-        {/* Zone 3: Compact Language/Theme/Cart Controls + Single Primary CTA */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        {/* Zone 3: Simulated User Wallet + Compact Language/Theme/Cart Controls */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => openWalletTopUpModal(0)}
+            data-testid="navbar-wallet-btn"
+            aria-label={`Nutzer-Wallet: ${walletCreditsLabel} Credits (${walletEuroLabel})`}
+            className="inline-flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300/90 bg-white/85 px-1.5 sm:px-3 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+          >
+            <Wallet className="h-3.5 w-3.5 text-[#1B3B5A] dark:text-sky-300 shrink-0" aria-hidden="true" />
+            <span
+              data-testid="navbar-wallet-credits"
+              className="font-mono tabular-nums text-[#1B3B5A] dark:text-sky-300"
+            >
+              {walletCreditsLabel} <span className="hidden sm:inline">Credits</span>
+              <span className="sm:hidden">Cr.</span>
+            </span>
+            <span
+              data-testid="navbar-wallet-euro"
+              className="hidden lg:inline font-mono text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400"
+            >
+              ({walletEuroLabel})
+            </span>
+          </button>
+
           <LanguageSwitcher />
 
           <button
@@ -159,7 +198,7 @@ export function Header() {
             onClick={openCart}
             aria-label={`${t.shop.openBagCta} (${displayCartCount})`}
             data-testid="header-cart-btn"
-            className="relative inline-flex h-10 min-w-[40px] items-center justify-center gap-1 rounded-lg border border-slate-300/80 bg-white/70 px-2 sm:px-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 shrink-0"
+            className="relative inline-flex h-9 sm:h-10 min-w-[34px] sm:min-w-[38px] items-center justify-center gap-1 rounded-lg border border-slate-300/80 bg-white/70 px-1.5 sm:px-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 shrink-0"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             {displayCartCount > 0 && (
@@ -178,7 +217,7 @@ export function Header() {
             aria-label={
               theme === 'light' ? t.nav.switchThemeToDark : t.nav.switchThemeToLight
             }
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 shrink-0"
+            className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 shrink-0"
           >
             {theme === 'light' ? (
               <Moon className="h-4 w-4" aria-hidden="true" />
@@ -189,7 +228,7 @@ export function Header() {
 
           <Link
             href="/#contact"
-            className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#1B3B5A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap shrink-0"
+            className="hidden xl:inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#1B3B5A] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#132B42] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white whitespace-nowrap shrink-0"
           >
             {t.nav.requestEditing}
           </Link>
@@ -199,7 +238,7 @@ export function Header() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-800 md:hidden dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-100 shrink-0"
+            className="inline-flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-800 md:hidden dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-100 shrink-0"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -217,6 +256,17 @@ export function Header() {
           className="border-t border-slate-200/80 bg-white/95 px-4 pb-5 pt-3 backdrop-blur-xl md:hidden dark:border-white/10 dark:bg-slate-950/95"
         >
           <div className="space-y-1">
+            <Link
+              href="/#lektorat-kalkulator"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-semibold text-[#1B3B5A] hover:bg-slate-100 dark:text-sky-300 dark:hover:bg-white/10"
+            >
+              <span>Lektorat-Kalkulator & Guthaben</span>
+              <span className="font-mono text-xs tabular-nums">
+                {walletCreditsLabel} Cr. ({walletEuroLabel})
+              </span>
+            </Link>
+
             <Link
               href="/books"
               onClick={() => setMobileMenuOpen(false)}

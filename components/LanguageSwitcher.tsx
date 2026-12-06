@@ -50,12 +50,12 @@ export function LanguageSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={`${t.nav.languageLabel}: ${activeOption.nativeName}`}
-        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300/80 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-800 backdrop-blur-md transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+        className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-300/80 bg-white/80 px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-slate-800 backdrop-blur-md transition-colors hover:bg-white hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
       >
-        <Globe className="h-3.5 w-3.5 text-[#1B3B5A] dark:text-sky-300" aria-hidden="true" />
+        <Globe className="hidden sm:inline-block h-3.5 w-3.5 text-[#1B3B5A] dark:text-sky-300" aria-hidden="true" />
         <span className="font-mono tracking-wide">{activeOption.shortLabel}</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-slate-500 transition-transform duration-150 dark:text-slate-400 ${
+          className={`h-3 w-3 sm:h-3.5 sm:w-3.5 text-slate-500 transition-transform duration-150 dark:text-slate-400 ${
             open ? 'rotate-180' : ''
           }`}
           aria-hidden="true"

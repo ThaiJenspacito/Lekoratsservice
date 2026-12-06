@@ -63,6 +63,11 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm text-slate-600 dark:text-slate-400">
               <li>
+                <Link href="/#lektorat-kalkulator" className="font-semibold text-[#1B3B5A] hover:underline dark:text-sky-300">
+                  Lektorat-Kalkulator & Guthaben
+                </Link>
+              </li>
+              <li>
                 <Link href="/books" className="hover:text-slate-950 dark:hover:text-white">
                   {t.nav.allBooks}
                 </Link>

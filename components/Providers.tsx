@@ -18,6 +18,11 @@ import type {
   ManuscriptLanguage,
 } from '@/lib/i18n/types';
 import {
+  PRICING_CONFIG,
+  getCreditPackageById,
+  type CreditPackageId,
+} from '@/lib/automated-lektorat';
+import {
   addCartItem,
   calculateCartSummary,
   removeCartItem,
@@ -59,6 +64,27 @@ interface AppContextValue {
   updateCartQuantity: (productId: string, variantId: string, quantity: number) => void;
   removeFromCart: (productId: string, variantId: string) => void;
   clearCart: () => void;
+  walletCredits: number;
+  selectedCreditPackageId: CreditPackageId;
+  setSelectedCreditPackageId: (packageId: CreditPackageId) => void;
+  autoReloadUnder50: boolean;
+  setAutoReloadUnder50: (enabled: boolean) => void;
+  topUpWalletByPackage: (packageId: CreditPackageId) => {
+    addedCredits: number;
+    newBalance: number;
+    packageTitle: string;
+  };
+  spendWalletCredits: (creditsToDeduct: number) => {
+    ok: boolean;
+    newBalance: number;
+    autoReloadTriggered: boolean;
+    autoReloadAddedCredits: number;
+  };
+  resetWalletToDemo: () => void;
+  walletTopUpModalOpen: boolean;
+  walletDeficitCredits: number;
+  openWalletTopUpModal: (deficitCredits?: number) => void;
+  closeWalletTopUpModal: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -206,6 +232,15 @@ export function Providers({
   const [stripeRequest, setStripeRequest] = useState<StripeCheckoutRequest | null>(
     null
   );
+  const [walletCredits, setWalletCredits] = useState<number>(
+    PRICING_CONFIG.initialWalletCredits
+  );
+  const [selectedCreditPackageId, setSelectedCreditPackageId] =
+    useState<CreditPackageId>('roman-werkstatt');
+  const [autoReloadUnder50, setAutoReloadUnder50] = useState<boolean>(false);
+  const [walletTopUpModalOpen, setWalletTopUpModalOpen] =
+    useState<boolean>(false);
+  const [walletDeficitCredits, setWalletDeficitCredits] = useState<number>(0);
 
   useEffect(() => {
     hydrateThemeFromStorage();
@@ -283,6 +318,74 @@ export function Providers({
     persistCart(EMPTY_CART);
   }, []);
 
+  const topUpWalletByPackage = useCallback(
+    (packageId: CreditPackageId) => {
+      const pkg =
+        getCreditPackageById(packageId) ??
+        getCreditPackageById('kapitel-pruefstand')!;
+      setSelectedCreditPackageId(pkg.id);
+      const nextBalance = walletCredits + pkg.credits;
+      setWalletCredits(nextBalance);
+      return {
+        addedCredits: pkg.credits,
+        newBalance: nextBalance,
+        packageTitle: pkg.title,
+      };
+    },
+    [walletCredits]
+  );
+
+  const spendWalletCredits = useCallback(
+    (creditsToDeduct: number) => {
+      const safeDeduct = Math.max(0, Math.ceil(creditsToDeduct));
+      if (walletCredits < safeDeduct) {
+        return {
+          ok: false,
+          newBalance: walletCredits,
+          autoReloadTriggered: false,
+          autoReloadAddedCredits: 0,
+        };
+      }
+      let nextBalance = walletCredits - safeDeduct;
+      let autoReloadTriggered = false;
+      let autoReloadAddedCredits = 0;
+
+      if (
+        autoReloadUnder50 &&
+        nextBalance < PRICING_CONFIG.autoReloadThresholdCredits
+      ) {
+        const reloadPkg =
+          getCreditPackageById(selectedCreditPackageId) ??
+          getCreditPackageById(PRICING_CONFIG.autoReloadDefaultPackageId)!;
+        autoReloadAddedCredits = reloadPkg.credits;
+        nextBalance += reloadPkg.credits;
+        autoReloadTriggered = true;
+      }
+
+      setWalletCredits(nextBalance);
+      return {
+        ok: true,
+        newBalance: nextBalance,
+        autoReloadTriggered,
+        autoReloadAddedCredits,
+      };
+    },
+    [walletCredits, autoReloadUnder50, selectedCreditPackageId]
+  );
+
+  const resetWalletToDemo = useCallback(() => {
+    setWalletCredits(PRICING_CONFIG.initialWalletCredits);
+  }, []);
+
+  const openWalletTopUpModal = useCallback((deficitCredits = 0) => {
+    setWalletDeficitCredits(Math.max(0, Math.ceil(deficitCredits)));
+    setWalletTopUpModalOpen(true);
+  }, []);
+
+  const closeWalletTopUpModal = useCallback(() => {
+    setWalletTopUpModalOpen(false);
+  }, []);
+
   const cartSummary = useMemo(() => calculateCartSummary(cartItems), [cartItems]);
 
   const value: AppContextValue = {
@@ -303,6 +406,18 @@ export function Providers({
     updateCartQuantity,
     removeFromCart,
     clearCart,
+    walletCredits,
+    selectedCreditPackageId,
+    setSelectedCreditPackageId,
+    autoReloadUnder50,
+    setAutoReloadUnder50,
+    topUpWalletByPackage,
+    spendWalletCredits,
+    resetWalletToDemo,
+    walletTopUpModalOpen,
+    walletDeficitCredits,
+    openWalletTopUpModal,
+    closeWalletTopUpModal,
   };
 
   return (

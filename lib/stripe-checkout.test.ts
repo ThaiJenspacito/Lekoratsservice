@@ -205,4 +205,30 @@ describe('Stripe server-authoritative checkout pricing & security validation', (
     });
     assert.equal(emptyRes.ok, false);
   });
+
+  it('computes authoritative quotes for wallet_topup packages and fixed_world_offer packages', () => {
+    const walletRes = resolveStripeCheckoutQuote({
+      kind: 'wallet_topup',
+      packageId: 'roman-werkstatt',
+      locale: 'de',
+    });
+    assert.equal(walletRes.ok, true);
+    if (walletRes.ok) {
+      assert.equal(walletRes.quote.totalEur, 79);
+      assert.equal(walletRes.quote.totalCents, 7900);
+      assert.equal(walletRes.quote.metadata.credits, '850');
+    }
+
+    const worldRes = resolveStripeCheckoutQuote({
+      kind: 'fixed_world_offer',
+      offerId: 'world-c-rohstoff-zum-referenzbuch',
+      locale: 'de',
+    });
+    assert.equal(worldRes.ok, true);
+    if (worldRes.ok) {
+      assert.equal(worldRes.quote.totalEur, 590);
+      assert.equal(worldRes.quote.totalCents, 59000);
+      assert.equal(worldRes.quote.metadata.worldId, 'world-c');
+    }
+  });
 });
