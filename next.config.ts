@@ -2,10 +2,13 @@ import type {NextConfig} from 'next';
 import {PHASE_DEVELOPMENT_SERVER} from 'next/constants';
 
 export default function createNextConfig(phase: string): NextConfig {
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
+  const disableHmr = isDev && process.env.DISABLE_HMR === 'true';
+
   return {
     // Isolate dev server output from production builds (`next build` / `.next`)
     // so concurrent builds never delete or overwrite active dev manifests.
-    distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+    distDir: isDev ? '.next-dev' : '.next',
     reactStrictMode: true,
     eslint: {
       ignoreDuringBuilds: true,
@@ -24,17 +27,34 @@ export default function createNextConfig(phase: string): NextConfig {
         },
       ],
     },
-    output: 'standalone',
     transpilePackages: ['motion'],
-    webpack: (config, {dev}) => {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      if (dev && process.env.DISABLE_HMR === 'true') {
-        config.watchOptions = {
-          ignored: /.*/,
-        };
-      }
-      return config;
-    },
+    ...(disableHmr
+      ? {
+          webpack: (config) => {
+            // HMR is disabled in AI Studio via DISABLE_HMR env var.
+            // Do not modify—file watching is disabled to prevent flickering during agent edits.
+            config.watchOptions = {
+              ignored: /.*/,
+            };
+            return config;
+          },
+        }
+      : {
+          outputFileTracingExcludes: {
+            '*': [
+              'node_modules/@swc/core*/**',
+              'node_modules/@esbuild/**',
+              'node_modules/typescript/**',
+              'node_modules/firebase-tools/**',
+              'node_modules/@firebase/eslint-plugin-security-rules/**',
+              'node_modules/eslint/**',
+              'node_modules/eslint-config-next/**',
+              'node_modules/three/**',
+              'node_modules/@react-three/**',
+              '.next-dev/**',
+              '.playwright-cli/**',
+            ],
+          },
+        }),
   };
 }
