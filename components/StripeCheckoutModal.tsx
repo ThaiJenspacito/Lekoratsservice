@@ -163,7 +163,9 @@ function StripeCheckoutDialog({
             request.kind === 'course' ||
             request.kind === 'audiobook'
           ? request.kind
-          : 'standard';
+          : request.kind === 'platform_skill'
+            ? 'ai_skill'
+            : 'standard';
 
     prefillInquiry({
       tier,

@@ -43,7 +43,7 @@ interface VerifiedStripeSession {
 
 export function CheckoutResultView({ mode }: { mode: 'success' | 'cancel' }) {
   const searchParams = useSearchParams();
-  const { locale, t } = useApp();
+  const { locale, t, clearCart } = useApp();
   const { user, authReady } = useFirebase();
   const s = t.stripe;
 
@@ -148,6 +148,13 @@ export function CheckoutResultView({ mode }: { mode: 'success' | 'cancel' }) {
       cancelled = true;
     };
   }, [mode, authReady, uid, emailVerified, isPaidSession, verifiedOrderId]);
+
+  const verifiedItemKind = sessionData?.metadata?.itemKind ?? '';
+  useEffect(() => {
+    if (mode === 'success' && isPaidSession && verifiedItemKind === 'shop_cart') {
+      clearCart();
+    }
+  }, [mode, isPaidSession, verifiedItemKind, clearCart]);
 
   if (mode === 'cancel') {
     return (

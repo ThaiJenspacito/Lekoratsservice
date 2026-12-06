@@ -92,6 +92,36 @@ describe('Stripe server-authoritative checkout pricing & security validation', (
     });
     assert.equal(audio.ok, true);
     if (audio.ok) assert.equal(audio.quote.totalEur, 1890);
+
+    const skillSub = resolveStripeCheckoutQuote({
+      kind: 'platform_skill',
+      pricingTier: 'subscription',
+      skillId: 'super_prompts_300k',
+      locale: 'de',
+    });
+    assert.equal(skillSub.ok, true);
+    if (skillSub.ok) {
+      assert.equal(skillSub.quote.totalEur, 25);
+      assert.equal(skillSub.quote.metadata.skillId, 'super_prompts_300k');
+      assert.equal(skillSub.quote.metadata.pricingTier, 'subscription');
+    }
+
+    const skillTopup = resolveStripeCheckoutQuote({
+      kind: 'platform_skill',
+      pricingTier: 'topup',
+      locale: 'en',
+    });
+    assert.equal(skillTopup.ok, true);
+    if (skillTopup.ok) assert.equal(skillTopup.quote.totalEur, 20);
+
+    const skillSingle = resolveStripeCheckoutQuote({
+      kind: 'platform_skill',
+      pricingTier: 'singleUpload',
+      skillId: 'comma_code_revision',
+      locale: 'de',
+    });
+    assert.equal(skillSingle.ok, true);
+    if (skillSingle.ok) assert.equal(skillSingle.quote.totalEur, 10);
   });
 
   it('validates Author Dashboard order metadata strictly and computes authoritative total', () => {
@@ -128,6 +158,7 @@ describe('Stripe server-authoritative checkout pricing & security validation', (
     assert.equal(sanitizeReturnPath('//evil.example/phish'), '/');
     assert.equal(sanitizeReturnPath('/books/non-existent'), '/');
     assert.equal(sanitizeReturnPath('/dashboard'), '/dashboard');
+    assert.equal(sanitizeReturnPath('/shop'), '/shop');
     assert.equal(
       sanitizeReturnPath('/books/die-stille-der-elbmuendung'),
       '/books/die-stille-der-elbmuendung'
@@ -144,5 +175,34 @@ describe('Stripe server-authoritative checkout pricing & security validation', (
     );
     assert.equal(isTrustedStripeCheckoutUrl('javascript:alert(1)'), false);
     assert.equal(isTrustedStripeCheckoutUrl('https://evil.example/stripe'), false);
+  });
+
+  it('computes authoritative multi-item shop_cart quotes and ignores tampered payloads', () => {
+    const res = resolveStripeCheckoutQuote({
+      kind: 'shop_cart',
+      items: [
+        { productId: 'shop-book-1', variantId: 'hardcover', quantity: 2 },
+        { productId: 'shop-platform-quota-pass', variantId: 'subscription', quantity: 1 },
+      ],
+      locale: 'de',
+      returnPath: '/shop',
+      totalEur: 1,
+    } as unknown);
+
+    assert.equal(res.ok, true);
+    if (res.ok) {
+      assert.equal(res.quote.totalEur, 73);
+      assert.equal(res.quote.totalCents, 7300);
+      assert.equal(res.quote.hasPhysicalItems, true);
+      assert.equal(res.quote.safeReturnPath, '/shop');
+      assert.equal(res.quote.lineItems.length, 2);
+      assert.equal(res.quote.metadata.itemKind, 'shop_cart');
+    }
+
+    const emptyRes = resolveStripeCheckoutQuote({
+      kind: 'shop_cart',
+      items: [{ productId: 'unknown', variantId: 'none', quantity: 1 }],
+    });
+    assert.equal(emptyRes.ok, false);
   });
 });

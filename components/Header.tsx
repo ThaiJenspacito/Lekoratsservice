@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronDown, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useApp } from './Providers';
 import type { BookCategoryId } from '@/lib/i18n/types';
+
+const emptySubscribe = () => () => {};
 
 const CATEGORY_ORDER: BookCategoryId[] = [
   'belletristik',
@@ -17,7 +19,13 @@ const CATEGORY_ORDER: BookCategoryId[] = [
 ];
 
 export function Header() {
-  const { t, theme, toggleTheme } = useApp();
+  const { t, theme, toggleTheme, cartSummary, openCart } = useApp();
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const displayCartCount = isHydrated ? cartSummary.itemCount : 0;
   const [booksMenuOpen, setBooksMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -44,11 +52,11 @@ export function Header() {
 
   return (
     <header className="glass-nav sticky top-0 z-40 transition-colors">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:gap-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 md:gap-6 lg:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <Link
           href="/"
-          className="font-serif text-xl font-semibold tracking-tight text-slate-900 transition-colors hover:text-[#1B3B5A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B3B5A] dark:text-slate-100 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
+          className="font-serif text-lg sm:text-xl font-semibold tracking-tight text-slate-900 transition-colors hover:text-[#1B3B5A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B3B5A] dark:text-slate-100 dark:hover:text-sky-300 whitespace-nowrap shrink-0"
         >
           {t.meta.siteName}
         </Link>
@@ -115,6 +123,13 @@ export function Header() {
           </div>
 
           <Link
+            href="/shop"
+            data-testid="header-shop-link"
+            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
+          >
+            {t.nav.shop}
+          </Link>
+          <Link
             href="/#services"
             className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
           >
@@ -127,12 +142,6 @@ export function Header() {
             {t.nav.about}
           </Link>
           <Link
-            href="/#references"
-            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
-          >
-            {t.nav.references}
-          </Link>
-          <Link
             href="/dashboard"
             data-testid="header-dashboard-link"
             className="min-h-[40px] inline-flex items-center font-semibold text-[#1B3B5A] hover:underline hover:underline-offset-4 transition-colors dark:text-sky-300 whitespace-nowrap shrink-0"
@@ -141,9 +150,27 @@ export function Header() {
           </Link>
         </nav>
 
-        {/* Zone 3: Compact Language/Theme Controls + Single Primary CTA */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Zone 3: Compact Language/Theme/Cart Controls + Single Primary CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <LanguageSwitcher />
+
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={`${t.shop.openBagCta} (${displayCartCount})`}
+            data-testid="header-cart-btn"
+            className="relative inline-flex h-10 min-w-[40px] items-center justify-center gap-1 rounded-lg border border-slate-300/80 bg-white/70 px-2 sm:px-2.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B3B5A] dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800 shrink-0"
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            {displayCartCount > 0 && (
+              <span
+                data-testid="header-cart-count"
+                className="font-mono text-xs font-semibold tabular-nums text-[#1B3B5A] dark:text-sky-300"
+              >
+                {displayCartCount}
+              </span>
+            )}
+          </button>
 
           <button
             type="button"
@@ -172,7 +199,7 @@ export function Header() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-800 md:hidden dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-100"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300/80 bg-white/70 text-slate-800 md:hidden dark:border-white/15 dark:bg-slate-900/70 dark:text-slate-100 shrink-0"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -211,6 +238,13 @@ export function Header() {
               ))}
             </div>
 
+            <Link
+              href="/shop"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              {t.nav.shop}
+            </Link>
             <Link
               href="/#services"
               onClick={() => setMobileMenuOpen(false)}

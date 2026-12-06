@@ -10,6 +10,7 @@ export const europeanDictionaries: Record<'es' | 'fr' | 'ru' | 'it' | 'pt', Base
     },
     nav: {
       books: 'Libros',
+      shop: 'Tienda',
       allBooks: 'Ver todos los libros',
       editing: 'Edición',
       about: 'Sobre mí',
@@ -389,6 +390,7 @@ export const europeanDictionaries: Record<'es' | 'fr' | 'ru' | 'it' | 'pt', Base
     },
     nav: {
       books: 'Livres',
+      shop: 'Boutique',
       allBooks: 'Voir tous les livres',
       editing: 'Correction',
       about: 'À propos',
@@ -768,6 +770,7 @@ export const europeanDictionaries: Record<'es' | 'fr' | 'ru' | 'it' | 'pt', Base
     },
     nav: {
       books: 'Книги',
+      shop: 'Магазин',
       allBooks: 'Все книги',
       editing: 'Редактура',
       about: 'Обо мне',
@@ -1147,6 +1150,7 @@ export const europeanDictionaries: Record<'es' | 'fr' | 'ru' | 'it' | 'pt', Base
     },
     nav: {
       books: 'Libri',
+      shop: 'Negozio',
       allBooks: 'Tutti i libri',
       editing: 'Editing',
       about: 'Chi sono',
@@ -1526,6 +1530,7 @@ export const europeanDictionaries: Record<'es' | 'fr' | 'ru' | 'it' | 'pt', Base
     },
     nav: {
       books: 'Livros',
+      shop: 'Loja',
       allBooks: 'Ver todos os livros',
       editing: 'Edição',
       about: 'Sobre mim',

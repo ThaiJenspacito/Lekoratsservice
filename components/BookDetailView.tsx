@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CreditCard,
   ExternalLink,
+  ShoppingBag,
 } from 'lucide-react';
 import { BOOKS, type Book, type BookFormatOption } from '@/lib/books';
 import { formatEuro, getRelatedBooks } from '@/lib/catalog';
@@ -22,7 +23,7 @@ interface BookDetailViewProps {
 }
 
 export function BookDetailView({ book }: BookDetailViewProps) {
-  const { locale, t, openStripeCheckout } = useApp();
+  const { locale, t, openStripeCheckout, addToCart, openCart } = useApp();
   const [selectedFormat, setSelectedFormat] = useState<BookFormatOption>(
     book.formats[0]
   );
@@ -155,6 +156,19 @@ export function BookDetailView({ book }: BookDetailViewProps) {
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   <span>{t.bookDetail.openSample}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="book-add-cart-btn"
+                  onClick={() => {
+                    addToCart(`shop-${book.id}`, selectedFormat.type, 1);
+                    openCart();
+                  }}
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/95 px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-white/20 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                >
+                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.shop.addToCartCta}</span>
                 </button>
 
                 <button

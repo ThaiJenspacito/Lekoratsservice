@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { HeroSection } from '@/components/HeroSection';
 import { BookCatalog } from '@/components/BookCatalog';
+import { ShopSection } from '@/components/ShopSection';
 import { EditorialServices } from '@/components/EditorialServices';
 import { WordCountCalculator } from '@/components/WordCountCalculator';
 import { BeforeAfterComparison } from '@/components/BeforeAfterComparison';
@@ -14,6 +15,9 @@ export default function HomePage() {
       <HeroSection />
       <Suspense fallback={null}>
         <BookCatalog syncUrl showFullCatalogLink />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ShopSection syncUrl={false} compactHomePreview showFullShopLink />
       </Suspense>
       <EditorialServices />
       <WordCountCalculator />

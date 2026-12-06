@@ -1,3 +1,5 @@
+import type { ShopCategoryId, ShopSort } from '../shop';
+
 export type Locale =
   | 'en'
   | 'de'
@@ -22,13 +24,47 @@ export type BookCategoryId =
 
 export type ServiceTierId = 'basic' | 'standard' | 'premium';
 
-export type InquiryServiceId = ServiceTierId | 'cover' | 'course' | 'audiobook';
+export type InquiryServiceId =
+  | ServiceTierId
+  | 'cover'
+  | 'course'
+  | 'audiobook'
+  | 'ai_skill';
 
 export type CoverPackageId = 'ebook' | 'printBundle' | 'fullEdition';
 
 export type CourseFormatId = 'selfEdit' | 'proCourse' | 'mentoredCohort';
 
 export type AudiobookPackageId = 'sample' | 'novella' | 'fullBook';
+
+export type PlatformSkillCategoryId =
+  | 'automated_editing'
+  | 'psychoanalysis_mentoring'
+  | 'audio_media'
+  | 'architecture_edge';
+
+export type PlatformSkillId =
+  | 'comma_code_revision'
+  | 'multi_pass_theory'
+  | 'perspective_shift'
+  | 'dialogicity_anti_monocausal'
+  | 'turning_points_asymmetry'
+  | 'unsparing_text_analysis'
+  | 'intake_assessment'
+  | 'rapid_life_analysis'
+  | 'voice_message_audio'
+  | 'personal_growth_milestones'
+  | 'therapist_efficiency'
+  | 'auto_audiobooks_podcasts'
+  | 'tts_stt_pipeline'
+  | 'voice_avatars'
+  | 'comic_book_generation'
+  | 'super_prompts_300k'
+  | 'code_theory_use_cases'
+  | 'beyond_standard_llm'
+  | 'cloud_hetzner_git';
+
+export type PlatformPricingTierId = 'subscription' | 'topup' | 'singleUpload';
 
 export type NewsletterTopicId = 'bookReleases' | 'editingWorkshops';
 
@@ -245,6 +281,7 @@ export interface BaseDictionary {
   };
   nav: {
     books: string;
+    shop: string;
     allBooks: string;
     editing: string;
     about: string;
@@ -553,12 +590,103 @@ export interface StripeDictionary {
   returnPreviousCta: string;
 }
 
+export interface PlatformSkillsDictionary {
+  index: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  allCategoriesFilter: string;
+  tokenCapacityLabel: string;
+  passesUnit: string;
+  selectSkillCta: string;
+  bookSkillStripeCta: string;
+  mindMapToggleShow: string;
+  mindMapToggleHide: string;
+  mindMapCaption: string;
+  pricingHeading: string;
+  pricingSubtitle: string;
+  autoTopupNote: string;
+  architectureHeading: string;
+  architectureBullets: string[];
+  categories: Record<
+    PlatformSkillCategoryId,
+    {
+      label: string;
+      tagline: string;
+    }
+  >;
+  pricingTiers: Record<
+    PlatformPricingTierId,
+    {
+      label: string;
+      priceLabel: string;
+      summary: string;
+      cta: string;
+    }
+  >;
+  items: Record<
+    PlatformSkillId,
+    {
+      title: string;
+      summary: string;
+      deliverable: string;
+    }
+  >;
+}
+
+export interface ShopDictionary {
+  kicker: string;
+  title: string;
+  subtitle: string;
+  viewFullShopLink: string;
+  showAllInlineCta: string;
+  allCategoriesFilter: string;
+  categories: Record<ShopCategoryId, string>;
+  searchPlaceholder: string;
+  searchLabel: string;
+  sortLabel: string;
+  sortOptions: Record<ShopSort, string>;
+  resultCountSingular: string;
+  resultCountPlural: string;
+  fromPrice: string;
+  variantSelectLabel: string;
+  addToCartCta: string;
+  addedToCartFeedback: string;
+  buyDirectCta: string;
+  viewProductDetails: string;
+  openBagCta: string;
+  emptyTitle: string;
+  emptyBody: string;
+  resetFilters: string;
+  cart: {
+    title: string;
+    subtitle: string;
+    closeCta: string;
+    emptyTitle: string;
+    emptyBody: string;
+    browseShopCta: string;
+    quantityLabel: string;
+    decreaseQty: string;
+    increaseQty: string;
+    removeItem: string;
+    clearCartCta: string;
+    subtotalLabel: string;
+    shippingPhysicalNote: string;
+    shippingDigitalNote: string;
+    checkoutStripeCta: string;
+    itemsCountSingular: string;
+    itemsCountPlural: string;
+  };
+}
+
 export interface Dictionary extends BaseDictionary {
   services: BaseDictionary['services'] & {
     audiobooks: AudiobookDictionary;
+    platformSkills: PlatformSkillsDictionary;
   };
   media: MediaDictionary;
   newsletter: NewsletterDictionary;
   dashboard: DashboardDictionary;
   stripe: StripeDictionary;
+  shop: ShopDictionary;
 }

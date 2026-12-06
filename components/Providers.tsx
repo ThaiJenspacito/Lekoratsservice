@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -16,8 +17,18 @@ import type {
   Locale,
   ManuscriptLanguage,
 } from '@/lib/i18n/types';
+import {
+  addCartItem,
+  calculateCartSummary,
+  removeCartItem,
+  sanitizeCartItems,
+  updateCartItemQuantity,
+  type CartItem,
+  type CartSummary,
+} from '@/lib/shop';
 import type { StripeCheckoutRequest } from '@/lib/stripe-checkout';
 import { FirebaseProvider } from './FirebaseProvider';
+import { ShopCartDrawer } from './ShopCartDrawer';
 import { StripeCheckoutModal } from './StripeCheckoutModal';
 
 export type ThemeMode = 'light' | 'dark';
@@ -39,12 +50,22 @@ interface AppContextValue {
   inquiryPrefill: InquiryPrefill | null;
   prefillInquiry: (data: Omit<InquiryPrefill, 'timestamp'>) => void;
   openStripeCheckout: (request: StripeCheckoutRequest) => void;
+  cartItems: CartItem[];
+  cartSummary: CartSummary;
+  cartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  addToCart: (productId: string, variantId: string, quantity?: number) => void;
+  updateCartQuantity: (productId: string, variantId: string, quantity: number) => void;
+  removeFromCart: (productId: string, variantId: string) => void;
+  clearCart: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 const LOCALE_COOKIE_NAME = 'richard-pastor-locale';
 const THEME_STORAGE_KEY = 'richard-pastor-theme';
+const CART_STORAGE_KEY = 'richard-pastor-shop-cart';
 
 let currentTheme: ThemeMode = 'light';
 let hasHydratedTheme = false;
@@ -93,6 +114,75 @@ function getThemeSnapshot(): ThemeMode {
   return currentTheme;
 }
 
+const EMPTY_CART: CartItem[] = [];
+let currentCart: CartItem[] = EMPTY_CART;
+let hasHydratedCart = false;
+
+const cartListeners = new Set<() => void>();
+
+function emitCartChange() {
+  cartListeners.forEach((listener) => listener());
+}
+
+function persistCart(nextCart: CartItem[]) {
+  currentCart = nextCart;
+  hasHydratedCart = true;
+  if (typeof window !== 'undefined') {
+    try {
+      if (nextCart.length === 0) {
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart));
+      }
+    } catch {
+      // Ignore storage write errors
+    }
+  }
+  emitCartChange();
+}
+
+function hydrateCartFromStorage() {
+  if (hasHydratedCart || typeof window === 'undefined') return;
+  hasHydratedCart = true;
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as unknown;
+    const sanitized = sanitizeCartItems(parsed);
+    if (sanitized.length > 0) {
+      currentCart = sanitized;
+      emitCartChange();
+    }
+  } catch {
+    // Ignore invalid storage payload
+  }
+}
+
+function subscribeCart(listener: () => void) {
+  cartListeners.add(listener);
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === CART_STORAGE_KEY) {
+      hasHydratedCart = false;
+      currentCart = EMPTY_CART;
+      hydrateCartFromStorage();
+      emitCartChange();
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', handleStorage);
+  }
+  return () => {
+    cartListeners.delete(listener);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', handleStorage);
+    }
+  };
+}
+
+function getCartSnapshot(): CartItem[] {
+  return currentCart;
+}
+
 export function Providers({
   initialLocale = DEFAULT_LOCALE,
   children,
@@ -106,6 +196,12 @@ export function Providers({
     getThemeSnapshot,
     () => 'light' as ThemeMode
   );
+  const cartItems = useSyncExternalStore(
+    subscribeCart,
+    getCartSnapshot,
+    () => EMPTY_CART
+  );
+  const [cartOpen, setCartOpen] = useState(false);
   const [inquiryPrefill, setInquiryPrefill] = useState<InquiryPrefill | null>(null);
   const [stripeRequest, setStripeRequest] = useState<StripeCheckoutRequest | null>(
     null
@@ -113,6 +209,7 @@ export function Providers({
 
   useEffect(() => {
     hydrateThemeFromStorage();
+    hydrateCartFromStorage();
   }, []);
 
   useEffect(() => {
@@ -156,6 +253,38 @@ export function Providers({
     setStripeRequest(null);
   }, []);
 
+  const openCart = useCallback(() => {
+    setCartOpen(true);
+  }, []);
+
+  const closeCart = useCallback(() => {
+    setCartOpen(false);
+  }, []);
+
+  const addToCart = useCallback(
+    (productId: string, variantId: string, quantity = 1) => {
+      persistCart(addCartItem(currentCart, productId, variantId, quantity));
+    },
+    []
+  );
+
+  const updateCartQuantity = useCallback(
+    (productId: string, variantId: string, quantity: number) => {
+      persistCart(updateCartItemQuantity(currentCart, productId, variantId, quantity));
+    },
+    []
+  );
+
+  const removeFromCart = useCallback((productId: string, variantId: string) => {
+    persistCart(removeCartItem(currentCart, productId, variantId));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    persistCart(EMPTY_CART);
+  }, []);
+
+  const cartSummary = useMemo(() => calculateCartSummary(cartItems), [cartItems]);
+
   const value: AppContextValue = {
     locale,
     setLocale,
@@ -165,12 +294,22 @@ export function Providers({
     inquiryPrefill,
     prefillInquiry,
     openStripeCheckout,
+    cartItems,
+    cartSummary,
+    cartOpen,
+    openCart,
+    closeCart,
+    addToCart,
+    updateCartQuantity,
+    removeFromCart,
+    clearCart,
   };
 
   return (
     <FirebaseProvider>
       <AppContext.Provider value={value}>
         {children}
+        <ShopCartDrawer />
         <StripeCheckoutModal
           request={stripeRequest}
           onClose={closeStripeCheckout}

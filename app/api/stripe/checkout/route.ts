@@ -70,7 +70,8 @@ export async function POST(req: NextRequest) {
       metadata: quote.metadata,
       success_url: successUrl,
       cancel_url: cancelUrl,
-      billing_address_collection: quote.kind === 'book' ? 'required' : 'auto',
+      billing_address_collection:
+        quote.hasPhysicalItems || quote.kind === 'book' ? 'required' : 'auto',
     });
 
     if (!session.url || !isTrustedStripeCheckoutUrl(session.url)) {

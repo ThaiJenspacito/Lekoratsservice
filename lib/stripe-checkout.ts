@@ -5,13 +5,15 @@ import {
   estimateServiceOrderAmountEur,
   type ManuscriptServiceTier,
 } from './dashboard';
-import { getContentLocale } from './i18n/config';
+import { getContentLocale, pickLocalized } from './i18n/config';
 import type {
   AudiobookPackageId,
   CourseFormatId,
   CoverPackageId,
   Locale,
   ManuscriptLanguage,
+  PlatformPricingTierId,
+  PlatformSkillId,
   ServiceTierId,
 } from './i18n/types';
 import {
@@ -23,6 +25,17 @@ import {
   calculateEditorialEstimate,
   clampWordCount,
 } from './pricing';
+import {
+  calculateCartSummary,
+  sanitizeCartItems,
+  type CartItem,
+} from './shop';
+import {
+  PLATFORM_PRICING_TIERS,
+  getPlatformSkillById,
+  isValidPlatformPricingTier,
+} from './skills';
+import { platformSkillsTranslations } from './i18n/skills';
 
 export type StripeCheckoutRequest =
   | {
@@ -68,6 +81,14 @@ export type StripeCheckoutRequest =
       returnPath?: string;
     }
   | {
+      kind: 'platform_skill';
+      pricingTier: PlatformPricingTierId;
+      skillId?: PlatformSkillId;
+      locale?: Locale;
+      customerEmail?: string;
+      returnPath?: string;
+    }
+  | {
       kind: 'dashboard_order';
       orderId: string;
       orderNumber: string;
@@ -75,6 +96,13 @@ export type StripeCheckoutRequest =
       serviceTier: ManuscriptServiceTier;
       wordCount: number;
       language: ManuscriptLanguage;
+      locale?: Locale;
+      customerEmail?: string;
+      returnPath?: string;
+    }
+  | {
+      kind: 'shop_cart';
+      items: CartItem[];
       locale?: Locale;
       customerEmail?: string;
       returnPath?: string;
@@ -95,6 +123,7 @@ export interface ResolvedStripeQuote {
   totalEur: number;
   totalCents: number;
   deliverySummary: string;
+  hasPhysicalItems?: boolean;
   lineItems: StripeLineItemSpec[];
   metadata: Record<string, string>;
   safeReturnPath: string;
@@ -196,7 +225,12 @@ export function sanitizeReturnPath(rawPath: unknown): string {
     return '/';
   }
 
-  if (trimmed === '/' || trimmed === '/books' || trimmed === '/dashboard') {
+  if (
+    trimmed === '/' ||
+    trimmed === '/books' ||
+    trimmed === '/shop' ||
+    trimmed === '/dashboard'
+  ) {
     return trimmed;
   }
 
@@ -351,6 +385,7 @@ export function resolveStripeCheckoutQuote(
           totalEur: Number((totalCents / 100).toFixed(2)),
           totalCents,
           deliverySummary,
+          hasPhysicalItems: format.type !== 'ebook',
           lineItems: [
             {
               name: `${title} — ${formatLabel}`,
@@ -717,6 +752,142 @@ export function resolveStripeCheckoutQuote(
             manuscriptTitle: manuscriptTitle.slice(0, 100),
           },
           safeReturnPath: '/dashboard',
+          customerEmail,
+        },
+      };
+    }
+
+    case 'platform_skill': {
+      if (!isValidPlatformPricingTier(input.pricingTier)) {
+        return { ok: false, error: 'Invalid platform skill pricing tier.' };
+      }
+
+      const tierConfig = PLATFORM_PRICING_TIERS[input.pricingTier];
+      const skillSpec =
+        typeof input.skillId === 'string' && input.skillId.trim().length > 0
+          ? getPlatformSkillById(input.skillId.trim())
+          : undefined;
+
+      if (input.skillId && !skillSpec) {
+        return { ok: false, error: 'Requested platform skill was not found.' };
+      }
+
+      const skillsDict = isDe
+        ? platformSkillsTranslations.de
+        : platformSkillsTranslations.en;
+      const tierCopy = skillsDict.pricingTiers[input.pricingTier];
+      const skillCopy = skillSpec ? skillsDict.items[skillSpec.id] : undefined;
+
+      const title = skillCopy
+        ? `${skillCopy.title} — ${tierCopy.label}`
+        : `Plattform-Skills — ${tierCopy.label}`;
+      const unitAmountCents = Math.round(tierConfig.priceEur * 100);
+
+      const subtitle = skillSpec
+        ? isDe
+          ? `${tierCopy.priceLabel} · ${skillSpec.tokenCapacity.toLocaleString('de-DE')} Tokens · ${skillSpec.analysisPasses} Durchläufe`
+          : `${tierCopy.priceLabel} · ${skillSpec.tokenCapacity.toLocaleString('en-US')} tokens · ${skillSpec.analysisPasses} passes`
+        : tierCopy.priceLabel;
+
+      const deliverySummary = isDe
+        ? 'Sofortige Kontingent-Freischaltung nach Zahlungsbestätigung · Automatisierter Aufladeservice per Login'
+        : 'Immediate skill quota activation after payment confirmation · Automated login quota reload';
+
+      return {
+        ok: true,
+        quote: {
+          kind: 'platform_skill',
+          title,
+          subtitle,
+          currency: 'eur',
+          totalEur: tierConfig.priceEur,
+          totalCents: unitAmountCents,
+          deliverySummary,
+          lineItems: [
+            {
+              name: title,
+              description: skillCopy
+                ? `${skillCopy.summary} (${skillCopy.deliverable})`
+                : tierCopy.summary,
+              unitAmountCents,
+              quantity: 1,
+            },
+          ],
+          metadata: {
+            itemKind: 'platform_skill',
+            pricingTier: tierConfig.id,
+            skillId: skillSpec ? skillSpec.id : 'all_skills',
+            tokenCapacity: String(skillSpec ? skillSpec.tokenCapacity : 300000),
+          },
+          safeReturnPath,
+          customerEmail,
+        },
+      };
+    }
+
+    case 'shop_cart': {
+      const sanitized = sanitizeCartItems(input.items);
+      if (sanitized.length === 0) {
+        return {
+          ok: false,
+          error: 'Shopping cart is empty or contains invalid product references.',
+        };
+      }
+
+      const summary = calculateCartSummary(sanitized);
+      if (summary.items.length === 0 || summary.subtotalCents <= 0) {
+        return {
+          ok: false,
+          error: 'Unable to resolve any valid items in shopping cart.',
+        };
+      }
+
+      const lineItems: StripeLineItemSpec[] = summary.items.map((line) => ({
+        name: `${pickLocalized(line.product.title, locale)} — ${pickLocalized(line.variant.label, locale)}`,
+        description: line.variant.sublabel
+          ? pickLocalized(line.variant.sublabel, locale)
+          : pickLocalized(line.product.deliveryNote, locale),
+        unitAmountCents: Math.round(line.variant.priceEur * 100),
+        quantity: line.quantity,
+      }));
+
+      const title = isDe
+        ? `Studio-Shop Bestellung (${summary.itemCount} Artikel)`
+        : `Studio Shop Order (${summary.itemCount} items)`;
+      const subtitle = summary.hasPhysicalItems
+        ? isDe
+          ? `${summary.items.length} Position(en) · inkl. signierter Print-Versand`
+          : `${summary.items.length} line item(s) · includes signed print shipping`
+        : isDe
+          ? `${summary.items.length} digitale Position(en) · Sofort-/Projektstart`
+          : `${summary.items.length} digital item(s) · instant/studio activation`;
+      const deliverySummary = summary.hasPhysicalItems
+        ? isDe
+          ? 'Print-Ausgaben in 2–4 Werktagen · Digitale Artikel sofort nach Zahlung'
+          : 'Signed print editions ship in 2–4 business days · Digital items immediately after checkout'
+        : isDe
+          ? 'Digitale Bereitstellung & Termin-/Kontingentfreischaltung nach Zahlung'
+          : 'Digital delivery & studio onboarding right after payment confirmation';
+
+      return {
+        ok: true,
+        quote: {
+          kind: 'shop_cart',
+          title,
+          subtitle,
+          currency: 'eur',
+          totalEur: summary.subtotalEur,
+          totalCents: summary.subtotalCents,
+          deliverySummary,
+          hasPhysicalItems: summary.hasPhysicalItems,
+          lineItems,
+          metadata: {
+            itemKind: 'shop_cart',
+            itemCount: String(summary.itemCount),
+            lineCount: String(summary.items.length),
+            hasPhysicalItems: summary.hasPhysicalItems ? 'true' : 'false',
+          },
+          safeReturnPath,
           customerEmail,
         },
       };

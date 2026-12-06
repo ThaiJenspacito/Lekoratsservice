@@ -4,6 +4,8 @@ import { audiobookTranslations, mediaTranslations } from './extensions';
 import { asianDictionaries } from './locales/asian';
 import { europeanDictionaries } from './locales/european';
 import { newsletterTranslations } from './newsletter';
+import { platformSkillsTranslations } from './skills';
+import { shopTranslations } from './shop';
 import { stripeTranslations } from './stripe';
 import type { BaseDictionary, Dictionary, Locale } from './types';
 
@@ -19,6 +21,7 @@ const coreDictionaries: Record<'de' | 'en', BaseDictionary> = {
     },
     nav: {
       books: 'Bücher',
+      shop: 'Shop',
       allBooks: 'Alle Bücher ansehen',
       editing: 'Lektorat',
       about: 'Über mich',
@@ -400,6 +403,7 @@ const coreDictionaries: Record<'de' | 'en', BaseDictionary> = {
     },
     nav: {
       books: 'Books',
+      shop: 'Shop',
       allBooks: 'Browse all books',
       editing: 'Editing',
       about: 'About',
@@ -787,11 +791,13 @@ function mergeLocaleDictionary(locale: Locale): Dictionary {
     services: {
       ...base.services,
       audiobooks: audiobookTranslations[locale],
+      platformSkills: platformSkillsTranslations[locale],
     },
     media: mediaTranslations[locale],
     newsletter: newsletterTranslations[locale],
     dashboard: dashboardTranslations[locale],
     stripe: stripeTranslations[locale],
+    shop: shopTranslations[locale],
   };
 }
 

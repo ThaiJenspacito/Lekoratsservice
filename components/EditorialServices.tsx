@@ -31,6 +31,7 @@ import type {
   CoverPackageId,
   ServiceTierId,
 } from '@/lib/i18n/types';
+import { PlatformSkillsSection } from './PlatformSkillsSection';
 import { useApp } from './Providers';
 
 const TIER_IDS: ServiceTierId[] = ['basic', 'standard', 'premium'];
@@ -271,7 +272,7 @@ export function EditorialServices() {
         <aside
           id="personal-mentoring"
           data-testid="personal-mentoring-extra"
-          className="glass-surface mt-6 rounded-2xl border-l-4 border-l-[#1B3B5A] p-6 sm:p-7 dark:border-l-sky-400"
+          className="glass-surface mt-6 rounded-2xl border border-[#1B3B5A]/30 p-6 sm:p-7 dark:border-sky-400/35"
         >
           <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
             <div className="min-w-0 lg:col-span-8">
@@ -934,6 +935,9 @@ export function EditorialServices() {
             </div>
           </div>
         </article>
+
+        {/* 07. Platform Skills, Super-Prompts & AI Services (Placed directly under Services) */}
+        <PlatformSkillsSection />
 
         <p className="mt-6 text-sm text-slate-600 dark:text-slate-400">
           {t.services.fiverrNote}

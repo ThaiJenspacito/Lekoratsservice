@@ -80,7 +80,9 @@ function ContactInquiryForm({ initialValues }: ContactInquiryFormProps) {
                     ? t.services.courses.name
                     : submittedData.tier === 'audiobook'
                       ? t.services.audiobooks.name
-                      : t.services.tiers[submittedData.tier].name}
+                      : submittedData.tier === 'ai_skill'
+                        ? t.services.platformSkills.eyebrow
+                        : t.services.tiers[submittedData.tier].name}
               </dd>
             </div>
             {submittedData.wordCount.trim().length > 0 && (
@@ -185,7 +187,8 @@ function ContactInquiryForm({ initialValues }: ContactInquiryFormProps) {
               const isOptionalWords =
                 nextTier === 'cover' ||
                 nextTier === 'course' ||
-                nextTier === 'audiobook';
+                nextTier === 'audiobook' ||
+                nextTier === 'ai_skill';
               setValues((prev) => ({
                 ...prev,
                 tier: nextTier,
@@ -203,6 +206,7 @@ function ContactInquiryForm({ initialValues }: ContactInquiryFormProps) {
             <option value="cover">{t.services.coverDesign.name}</option>
             <option value="course">{t.services.courses.name}</option>
             <option value="audiobook">{t.services.audiobooks.name}</option>
+            <option value="ai_skill">{t.services.platformSkills.eyebrow}</option>
           </select>
         </div>
 
@@ -222,7 +226,8 @@ function ContactInquiryForm({ initialValues }: ContactInquiryFormProps) {
             placeholder={
               values.tier === 'cover' ||
               values.tier === 'course' ||
-              values.tier === 'audiobook'
+              values.tier === 'audiobook' ||
+              values.tier === 'ai_skill'
                 ? t.contact.form.wordCountOptionalHint
                 : undefined
             }
@@ -330,7 +335,8 @@ export function FaqAndContact() {
     const isOptionalWords =
       resolvedTier === 'cover' ||
       resolvedTier === 'course' ||
-      resolvedTier === 'audiobook';
+      resolvedTier === 'audiobook' ||
+      resolvedTier === 'ai_skill';
     const resolvedWords =
       inquiryPrefill?.wordCount ??
       queryParsed?.wordCount ??

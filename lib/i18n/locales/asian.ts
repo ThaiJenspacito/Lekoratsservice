@@ -10,6 +10,7 @@ export const asianDictionaries: Record<'th' | 'zh' | 'ja', BaseDictionary> = {
     },
     nav: {
       books: 'หนังสือ',
+      shop: 'ร้านค้า',
       allBooks: 'ดูหนังสือทั้งหมด',
       editing: 'บริการบรรณาธิการ',
       about: 'เกี่ยวกับฉัน',
@@ -390,6 +391,7 @@ export const asianDictionaries: Record<'th' | 'zh' | 'ja', BaseDictionary> = {
     },
     nav: {
       books: '书籍作品',
+      shop: '商店',
       allBooks: '浏览全部书籍',
       editing: '编辑服务',
       about: '关于作者',
@@ -764,6 +766,7 @@ export const asianDictionaries: Record<'th' | 'zh' | 'ja', BaseDictionary> = {
     },
     nav: {
       books: '書籍',
+      shop: 'ショップ',
       allBooks: 'すべての書籍を見る',
       editing: '編集サービス',
       about: 'プロフィール',

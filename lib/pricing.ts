@@ -234,7 +234,8 @@ export function validateInquiryForm(values: InquiryFormValues): InquiryValidatio
   const isWordCountOptional =
     values.tier === 'cover' ||
     values.tier === 'course' ||
-    values.tier === 'audiobook';
+    values.tier === 'audiobook' ||
+    values.tier === 'ai_skill';
   if (!isWordCountOptional || trimmedWords.length > 0) {
     const parsedWords = Number(trimmedWords);
     if (!Number.isFinite(parsedWords) || parsedWords < 250 || parsedWords > 300000) {
@@ -256,6 +257,7 @@ export const SERVICE_QUERY_SLUGS: Record<InquiryServiceId, string> = {
   cover: 'book-cover',
   course: 'editing-course',
   audiobook: 'audiobook',
+  ai_skill: 'platform-skill',
 };
 
 const SLUG_TO_TIER: Record<string, InquiryServiceId> = {
@@ -271,6 +273,9 @@ const SLUG_TO_TIER: Record<string, InquiryServiceId> = {
   course: 'course',
   audiobook: 'audiobook',
   'audiobook-production': 'audiobook',
+  'platform-skill': 'ai_skill',
+  ai_skill: 'ai_skill',
+  skill: 'ai_skill',
 };
 
 export function buildBookingHref(input: EstimateInput, estimate?: EstimateResult): string {
