@@ -217,6 +217,123 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidJournalEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'orderCode',
+          'fileName',
+          'versionLabel',
+          'textTypeLabel',
+          'interventionDepthLabel',
+          'focusWish',
+          'originalWordCount',
+          'editedWordCount',
+          'normPages',
+          'chargedCredits',
+          'chargedEur',
+          'selectedSkillNumbers',
+          'serviceSummaryText',
+          'originalExcerpt',
+          'editedContent',
+          'fillerWordsRemoved',
+          'typographyFixes',
+          'preferredFormat',
+          'authorNotes',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'orderCode',
+          'fileName',
+          'versionLabel',
+          'textTypeLabel',
+          'interventionDepthLabel',
+          'focusWish',
+          'originalWordCount',
+          'editedWordCount',
+          'normPages',
+          'chargedCredits',
+          'chargedEur',
+          'selectedSkillNumbers',
+          'serviceSummaryText',
+          'originalExcerpt',
+          'editedContent',
+          'fillerWordsRemoved',
+          'typographyFixes',
+          'preferredFormat',
+          'authorNotes',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.orderCode is string
+        && data.orderCode.size() >= 4
+        && data.orderCode.size() <= 32
+        && data.orderCode.matches('^[A-Z0-9\\-]+$')
+        && data.fileName is string
+        && data.fileName.size() >= 1
+        && data.fileName.size() <= 160
+        && data.versionLabel is string
+        && data.versionLabel.size() >= 2
+        && data.versionLabel.size() <= 20
+        && data.versionLabel.matches('^v[0-9]+\\.[0-9]+$')
+        && data.textTypeLabel is string
+        && data.textTypeLabel.size() >= 1
+        && data.textTypeLabel.size() <= 80
+        && data.interventionDepthLabel is string
+        && data.interventionDepthLabel.size() >= 1
+        && data.interventionDepthLabel.size() <= 120
+        && data.focusWish is string
+        && data.focusWish.size() <= 300
+        && data.originalWordCount is int
+        && data.originalWordCount >= 1
+        && data.originalWordCount <= 300000
+        && data.editedWordCount is int
+        && data.editedWordCount >= 1
+        && data.editedWordCount <= 300000
+        && data.normPages is int
+        && data.normPages >= 1
+        && data.normPages <= 1500
+        && data.chargedCredits is int
+        && data.chargedCredits >= 1
+        && data.chargedCredits <= 500000
+        && data.chargedEur is number
+        && data.chargedEur >= 0.1
+        && data.chargedEur <= 50000
+        && data.selectedSkillNumbers is list
+        && data.selectedSkillNumbers.size() >= 1
+        && data.selectedSkillNumbers.size() <= 10
+        && data.selectedSkillNumbers[0] is int
+        && data.serviceSummaryText is string
+        && data.serviceSummaryText.size() >= 1
+        && data.serviceSummaryText.size() <= 12000
+        && data.originalExcerpt is string
+        && data.originalExcerpt.size() >= 1
+        && data.originalExcerpt.size() <= 8000
+        && data.editedContent is string
+        && data.editedContent.size() >= 1
+        && data.editedContent.size() <= 65000
+        && data.fillerWordsRemoved is int
+        && data.fillerWordsRemoved >= 0
+        && data.fillerWordsRemoved <= 100000
+        && data.typographyFixes is int
+        && data.typographyFixes >= 0
+        && data.typographyFixes <= 100000
+        && data.preferredFormat is string
+        && data.preferredFormat in ['doc', 'pdf', 'rtf', 'md', 'html', 'txt']
+        && data.authorNotes is string
+        && data.authorNotes.size() <= 1500
+        && data.status is string
+        && data.status in ['ready', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Collection: /users/{userId} (PII Isolated, Owner-Only)
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
@@ -355,6 +472,63 @@ service cloud.firestore {
           );
 
         allow delete: if false;
+      }
+
+      // Subcollection: /users/{userId}/journalEntries/{entryId}
+      match /journalEntries/{entryId} {
+        allow get: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().status == 'ready'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExistsAfter(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidJournalEntry(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && existing().status != 'archived'
+          && incoming().ownerId == existing().ownerId
+          && incoming().orderCode == existing().orderCode
+          && incoming().fileName == existing().fileName
+          && incoming().versionLabel == existing().versionLabel
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            // Action 1: Update author notes or preferred download format
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'authorNotes',
+              'preferredFormat',
+              'updatedAt'
+            ])
+            ||
+            // Action 2: Archive journal entry (terminal)
+            (existing().status == 'ready'
+              && incoming().status == 'archived'
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'updatedAt'
+              ]))
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(entryId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && userProfileExists(userId);
       }
     }
   }

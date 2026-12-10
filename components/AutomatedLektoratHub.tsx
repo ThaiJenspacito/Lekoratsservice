@@ -1,14 +1,17 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   AlertCircle,
   ArrowRight,
+  BookMarked,
   BookOpen,
   Check,
   CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   FileText,
   Gem,
   Headphones,
@@ -23,6 +26,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import {
   CREDIT_PACKAGES,
   CUSTOMER_SOLUTION_SKILLS,
@@ -36,7 +40,6 @@ import {
   SOLUTION_CATEGORIES,
   calculateSelectionSummary,
   clampAutomatedWordCount,
-  countWordsInPlainText,
   creditsToEuro,
   estimateDocxWordsFromByteSize,
   formatDeCredits,
@@ -51,10 +54,33 @@ import {
   type OneClickRecipeId,
   type PackageWorldId,
 } from '@/lib/automated-lektorat';
+import { generateSafeDocId } from '@/lib/dashboard';
+import { db } from '@/lib/firebase';
+import {
+  JOURNAL_EXPORT_FORMATS,
+  QUICK_TEST_SAMPLE_TEXTS,
+  buildFirestoreJournalPayload,
+  extractTextFromUploadedFile,
+  processManuscriptForJournal,
+  type JournalEntryRecord,
+  type JournalExportFormat,
+} from '@/lib/journal';
+import {
+  buildJournalExport,
+  triggerBrowserDownload,
+} from '@/lib/journal-export';
+import {
+  getLocalJournalSnapshot,
+  hydrateLocalJournal,
+  saveLocalJournalEntry,
+} from '@/lib/journal-storage';
+import { useFirebase } from './FirebaseProvider';
 import { useApp } from './Providers';
 
 interface ActiveJobOrder {
   orderCode: string;
+  journalEntryId: string;
+  versionLabel: string;
   fileName: string;
   wordCount: number;
   normPages: number;
@@ -65,6 +91,8 @@ interface ActiveJobOrder {
   interventionDepthLabel: string;
   focusWish: string;
   email: string;
+  preferredFormat: JournalExportFormat;
+  savedToCloud: boolean;
   autoReloadNote?: string;
 }
 
@@ -85,6 +113,7 @@ export function AutomatedLektoratHub() {
     closeWalletTopUpModal,
     openStripeCheckout,
   } = useApp();
+  const { user, ensureUserProfile } = useFirebase();
 
   // Sektion A Feedback
   const [walletBanner, setWalletBanner] = useState<string | null>(null);
@@ -94,6 +123,10 @@ export function AutomatedLektoratHub() {
   const [uploadedFileName, setUploadedFileName] = useState<string>(
     'Schluesselkapitel_Entwurf.txt'
   );
+  const [uploadedText, setUploadedText] = useState<string>(
+    QUICK_TEST_SAMPLE_TEXTS.kapitel
+  );
+  const [hasExplicitUpload, setHasExplicitUpload] = useState<boolean>(false);
   const [uploadStatusNote, setUploadStatusNote] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
   const [selectedSkills, setSelectedSkills] = useState<
@@ -111,17 +144,25 @@ export function AutomatedLektoratHub() {
   const [interventionDepth, setInterventionDepth] = useState<
     InterventionDepthId | ''
   >('spuerbar');
+  const [preferredFormat, setPreferredFormat] =
+    useState<JournalExportFormat>('doc');
   const [focusWish, setFocusWish] = useState<string>('');
   const [deliveryEmail, setDeliveryEmail] = useState<string>('');
   const [configErrors, setConfigErrors] = useState<
     Partial<Record<'textType' | 'interventionDepth' | 'focusWish' | 'email', string>>
   >({});
   const [activeJob, setActiveJob] = useState<ActiveJobOrder | null>(null);
+  const [latestJournalEntry, setLatestJournalEntry] =
+    useState<JournalEntryRecord | null>(null);
   const [activeStageIndex, setActiveStageIndex] = useState<number>(1);
 
   // Sektion D: 3-Wege-Umschalter (Welt A | Welt B | Welt C)
   const [activeWorldId, setActiveWorldId] = useState<PackageWorldId>('world-a');
   const [worldBookingNotice, setWorldBookingNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    hydrateLocalJournal();
+  }, []);
 
   const summary = useMemo(
     () => calculateSelectionSummary(wordCount, selectedSkills, walletCredits),
@@ -134,7 +175,7 @@ export function AutomatedLektoratHub() {
     if (activeStageIndex >= PROCESS_STAGES.length) return;
     const timer = window.setTimeout(() => {
       setActiveStageIndex((prev) => Math.min(PROCESS_STAGES.length, prev + 1));
-    }, 1800);
+    }, 900);
     return () => window.clearTimeout(timer);
   }, [activeJob, activeStageIndex]);
 
@@ -151,50 +192,24 @@ export function AutomatedLektoratHub() {
   function handleQuickTestSelect(sample: (typeof QUICK_TEST_SAMPLES)[number]) {
     setWordCount(sample.wordCount);
     setUploadedFileName(sample.sampleFileName);
+    setUploadedText(QUICK_TEST_SAMPLE_TEXTS[sample.id]);
+    setHasExplicitUpload(true);
     setUploadStatusNote(
       `Schnelltest geladen: ${sample.sampleFileName} (${sample.wordCount.toLocaleString('de-DE')} Wörter · ${sample.normPages} Normseiten).`
     );
   }
 
   async function processUploadedFile(file: File) {
-    const name = file.name;
-    const lower = name.toLowerCase();
-    setUploadedFileName(name);
-
-    if (lower.endsWith('.txt') || file.type === 'text/plain') {
-      try {
-        const text = await file.text();
-        const counted = countWordsInPlainText(text);
-        const clamped = clampAutomatedWordCount(counted > 0 ? counted : 1250);
-        setWordCount(clamped);
-        setUploadStatusNote(
-          `Textdatei „${name}“ im Browser ausgelesen: ${clamped.toLocaleString('de-DE')} Wörter erkannt.`
-        );
-      } catch {
-        setWordCount(2500);
-        setUploadStatusNote(
-          `Datei „${name}“ geladen (Fallback: 2.500 Wörter angesetzt).`
-        );
-      }
-      return;
-    }
-
-    if (
-      lower.endsWith('.docx') ||
-      file.type.includes('wordprocessingml') ||
-      file.type.includes('msword')
-    ) {
-      const estimated = estimateDocxWordsFromByteSize(file.size, name);
-      setWordCount(estimated);
-      setUploadStatusNote(
-        `Word-Manuskript „${name}“ analysiert: ${estimated.toLocaleString('de-DE')} Wörter (ca. ${Math.max(1, Math.ceil(estimated / 250))} Normseiten).`
-      );
-      return;
-    }
-
-    setUploadStatusNote(
-      `Hinweis: „${name}“ wurde geladen. Für exaktes Auslesen empfehlen wir .txt oder .docx.`
+    const fallbackEstimate = estimateDocxWordsFromByteSize(file.size, file.name);
+    const extracted = await extractTextFromUploadedFile(file, fallbackEstimate);
+    const clamped = clampAutomatedWordCount(
+      extracted.wordCount > 0 ? extracted.wordCount : fallbackEstimate
     );
+    setUploadedFileName(extracted.fileName);
+    setUploadedText(extracted.rawText);
+    setWordCount(clamped);
+    setHasExplicitUpload(true);
+    setUploadStatusNote(extracted.note);
   }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -233,11 +248,14 @@ export function AutomatedLektoratHub() {
       openWalletTopUpModal(summary.missingCredits);
       return;
     }
+    if (!deliveryEmail.trim() && user?.email) {
+      setDeliveryEmail(user.email);
+    }
     setConfigErrors({});
     setConfigDialogOpen(true);
   }
 
-  function handleConfirmAndStartAnalysis(e: React.FormEvent) {
+  async function handleConfirmAndStartAnalysis(e: React.FormEvent) {
     e.preventDefault();
     const validation = validateStartConfiguration({
       textType,
@@ -263,9 +281,45 @@ export function AutomatedLektoratHub() {
       return;
     }
 
-    const textTypeObj = MANUSCRIPT_TEXT_TYPES.find((t) => t.id === textType);
-    const depthObj = INTERVENTION_DEPTHS.find((d) => d.id === interventionDepth);
     const orderCode = `LK-${String(Date.now()).slice(-6)}`;
+    const journalEntryId = generateSafeDocId('jrn');
+    const isSignedInVerified = Boolean(user?.uid && user.emailVerified);
+
+    const processedEntry = processManuscriptForJournal({
+      id: journalEntryId,
+      ownerId: user?.uid ?? 'local-guest',
+      source: isSignedInVerified ? 'cloud' : 'local',
+      orderCode,
+      fileName: uploadedFileName,
+      rawText: uploadedText,
+      wordCount: summary.wordCount,
+      selectedSkills: summary.selectedSkills,
+      textTypeId: (textType || 'roman_genre') as ManuscriptTextTypeId,
+      interventionDepthId: (interventionDepth || 'spuerbar') as InterventionDepthId,
+      focusWish: focusWish.trim(),
+      existingEntries: getLocalJournalSnapshot(),
+      preferredFormat,
+    });
+
+    // Save locally immediately so the Journal reflects the new version with zero latency
+    saveLocalJournalEntry(processedEntry);
+    setLatestJournalEntry(processedEntry);
+
+    let savedToCloud = false;
+    if (isSignedInVerified && user?.uid) {
+      try {
+        await ensureUserProfile(locale);
+        const payload = buildFirestoreJournalPayload(processedEntry, user.uid);
+        await setDoc(doc(db, 'users', user.uid, 'journalEntries', journalEntryId), {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        savedToCloud = true;
+      } catch (err) {
+        console.error('Could not sync journal entry to cloud:', err);
+      }
+    }
 
     const autoReloadNote = spendResult.autoReloadTriggered
       ? `Automatische Nachladung aktiv: Da dein Restguthaben unter 50 Credits fiel, wurden +${formatDeCredits(spendResult.autoReloadAddedCredits)} Credits nachgeladen. Aktuelles Guthaben: ${formatDeCredits(spendResult.newBalance)} Credits.`
@@ -273,16 +327,20 @@ export function AutomatedLektoratHub() {
 
     setActiveJob({
       orderCode,
+      journalEntryId,
+      versionLabel: processedEntry.versionLabel,
       fileName: uploadedFileName,
       wordCount: summary.wordCount,
       normPages: summary.normPages,
       selectedSkills: summary.selectedSkills,
       chargedCredits: summary.finalCredits,
       chargedEur: summary.finalEur,
-      textTypeLabel: textTypeObj?.label ?? 'Roman / Genre',
-      interventionDepthLabel: depthObj?.label ?? 'Spürbar nachschärfen',
+      textTypeLabel: processedEntry.textTypeLabel,
+      interventionDepthLabel: processedEntry.interventionDepthLabel,
       focusWish: focusWish.trim(),
       email: deliveryEmail.trim(),
+      preferredFormat,
+      savedToCloud,
       autoReloadNote,
     });
     setActiveStageIndex(1);
@@ -586,11 +644,12 @@ export function AutomatedLektoratHub() {
                   aria-hidden="true"
                 />
                 <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  .txt- oder .docx-Manuskript hierher ziehen
+                  .txt-, .docx-, .rtf- oder .md-Manuskript hierher ziehen
                 </p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Echtes Auslesen der Wortanzahl bei .txt-Dateien im Browser ·
-                  Sofort-Kalkulation für .docx
+                  Nach dem Upload siehst du sofort für jeden Service die exakten
+                  Kosten beim Setzen der Häkchen — bearbeitete Versionen landen
+                  direkt in deinem Journal.
                 </p>
                 <div className="mt-3">
                   <input
@@ -598,7 +657,7 @@ export function AutomatedLektoratHub() {
                     id="lektorat-file-upload"
                     data-testid="lektorat-file-input"
                     type="file"
-                    accept=".txt,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    accept=".txt,.md,.rtf,.docx,text/plain,text/markdown,application/rtf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     onChange={handleFileChange}
                     className="sr-only"
                   />
@@ -609,7 +668,7 @@ export function AutomatedLektoratHub() {
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-100 dark:border-white/20 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Datei auswählen (.txt / .docx)</span>
+                    <span>Datei auswählen (.txt / .docx / .rtf / .md)</span>
                   </button>
                 </div>
               </div>
@@ -690,22 +749,46 @@ export function AutomatedLektoratHub() {
               {/* Live-Anzeige direkt nach Upload/Regler-Änderung */}
               <div
                 data-testid="live-manuscript-readout"
-                className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-100/80 px-4 py-3 dark:border-white/10 dark:bg-slate-900/80"
+                className="mt-5 rounded-xl border border-slate-200/90 bg-slate-100/80 px-4 py-3.5 dark:border-white/10 dark:bg-slate-900/80"
               >
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Dein Manuskript:{' '}
-                  <span className="font-mono tabular-nums text-[#1B3B5A] dark:text-sky-300">
-                    {summary.wordCount.toLocaleString('de-DE')} Wörter
-                  </span>{' '}
-                  (ca.{' '}
-                  <span className="font-mono tabular-nums">
-                    {summary.normPages.toLocaleString('de-DE')} Normseiten
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Dein Manuskript:{' '}
+                    <span className="font-mono tabular-nums text-[#1B3B5A] dark:text-sky-300">
+                      {summary.wordCount.toLocaleString('de-DE')} Wörter
+                    </span>{' '}
+                    (ca.{' '}
+                    <span className="font-mono tabular-nums">
+                      {summary.normPages.toLocaleString('de-DE')} Normseiten
+                    </span>
+                    )
                   </span>
-                  )
-                </span>
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                  Datei: {uploadedFileName}
-                </span>
+                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                    Datei: {uploadedFileName}
+                  </span>
+                </div>
+
+                {hasExplicitUpload && (
+                  <div
+                    data-testid="uploaded-cost-guidance"
+                    className="mt-3 border-t border-slate-200/80 pt-3 dark:border-white/10"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                        Datei bereit — setze unten Häkchen bei den gewünschten Services, um die exakten Kosten zu sehen:
+                      </span>
+                      <span className="font-mono tabular-nums font-semibold text-[#1B3B5A] dark:text-sky-300">
+                        Aktuelle Auswahl ({summary.selectedSkills.length}):{' '}
+                        {formatDeCredits(summary.finalCredits)} Cr. (
+                        {formatDeEuro(summary.finalEur)})
+                      </span>
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 font-serif text-xs italic text-slate-600 dark:text-slate-400">
+                      „{uploadedText.replace(/\s+/g, ' ').slice(0, 210)}
+                      {uploadedText.length > 210 ? ' …' : ''}“
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1139,8 +1222,13 @@ export function AutomatedLektoratHub() {
 
                   <ol className="mt-4 space-y-2.5">
                     {PROCESS_STAGES.map((stage) => {
-                      const isDone = stage.step < activeStageIndex;
-                      const isCurrent = stage.step === activeStageIndex;
+                      const isDone =
+                        stage.step < activeStageIndex ||
+                        (activeStageIndex === PROCESS_STAGES.length &&
+                          stage.step === PROCESS_STAGES.length);
+                      const isCurrent =
+                        stage.step === activeStageIndex &&
+                        activeStageIndex < PROCESS_STAGES.length;
                       return (
                         <li
                           key={stage.step}
@@ -1170,6 +1258,54 @@ export function AutomatedLektoratHub() {
                       );
                     })}
                   </ol>
+
+                  {latestJournalEntry && (
+                    <div
+                      data-testid="journal-ready-callout"
+                      className="mt-4 rounded-xl border border-emerald-300/80 bg-emerald-50/90 p-3.5 text-xs dark:border-emerald-500/30 dark:bg-emerald-950/50"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-emerald-950 dark:text-emerald-200">
+                          Version {activeJob.versionLabel} in deinem Journal gespeichert
+                        </span>
+                        <span className="font-mono text-[11px] text-emerald-800 dark:text-emerald-300">
+                          {activeJob.savedToCloud ? 'Cloud-Journal synchronisiert' : 'Lokal im Journal bereit'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">
+                        {latestJournalEntry.fillerWordsRemoved} Füllwörter/Formulierungen gestrafft ·{' '}
+                        {latestJournalEntry.typographyFixes} Typografie-Korrekturen angewendet.
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Link
+                          href={`/journal?entry=${encodeURIComponent(activeJob.journalEntryId)}`}
+                          data-testid="open-in-journal-link"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#1B3B5A] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#132B42] dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white"
+                        >
+                          <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Im Journal öffnen &amp; alle Formate laden</span>
+                        </Link>
+                        <button
+                          type="button"
+                          data-testid="quick-download-journal-btn"
+                          onClick={() => {
+                            const exported = buildJournalExport(
+                              latestJournalEntry,
+                              activeJob.preferredFormat,
+                              { includeReport: true }
+                            );
+                            triggerBrowserDownload(exported);
+                          }}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-700/30 bg-white px-3 py-2 text-xs font-semibold text-emerald-950 transition-colors hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-slate-900 dark:text-emerald-200 dark:hover:bg-emerald-950"
+                        >
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            Direkt als .{activeJob.preferredFormat} laden
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </aside>
@@ -1787,13 +1923,40 @@ export function AutomatedLektoratHub() {
                 )}
               </div>
 
-              {/* 4. E-Mail-Adresse für die Ergebnis-Zustellung (Pflichtfeld) */}
+              {/* 4. Bevorzugtes Ausgabeformat für dein Journal */}
+              <fieldset>
+                <legend className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  4. Bevorzugtes Download-Format im Journal (jederzeit wechselbar)
+                </legend>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {JOURNAL_EXPORT_FORMATS.map((fmt) => {
+                    const selected = preferredFormat === fmt.id;
+                    return (
+                      <button
+                        key={fmt.id}
+                        type="button"
+                        data-testid={`config-format-${fmt.id}`}
+                        onClick={() => setPreferredFormat(fmt.id)}
+                        className={`min-h-[40px] rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors ${
+                          selected
+                            ? 'border-[#1B3B5A] bg-[#1B3B5A] text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                            : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-slate-800 dark:text-slate-200'
+                        }`}
+                      >
+                        {fmt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* 5. E-Mail-Adresse für die Ergebnis-Zustellung (Pflichtfeld) */}
               <div>
                 <label
                   htmlFor="config-delivery-email"
                   className="block text-xs font-semibold text-slate-900 dark:text-slate-100"
                 >
-                  4. E-Mail-Adresse für die Ergebnis-Zustellung (45–90 Min.) *
+                  5. E-Mail-Adresse für die Ergebnis-Benachrichtigung *
                 </label>
                 <div className="relative mt-1.5">
                   <Mail

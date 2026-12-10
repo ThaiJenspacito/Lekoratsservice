@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { HeroSection } from '@/components/HeroSection';
 import { AutomatedLektoratHub } from '@/components/AutomatedLektoratHub';
+import { ServiceCatalog } from '@/components/ServiceCatalog';
 import { BookCatalog } from '@/components/BookCatalog';
 import { ShopSection } from '@/components/ShopSection';
 import { EditorialServices } from '@/components/EditorialServices';
@@ -15,6 +16,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <AutomatedLektoratHub />
+      <ServiceCatalog />
       <Suspense fallback={null}>
         <BookCatalog syncUrl showFullCatalogLink />
       </Suspense>

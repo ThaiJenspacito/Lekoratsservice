@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
+  BookMarked,
   BookOpen,
   Calendar,
   CheckCircle2,
@@ -59,9 +60,10 @@ import {
 } from '@/lib/firebase';
 import type { BookCategoryId, InquiryServiceId, ManuscriptLanguage } from '@/lib/i18n/types';
 import { useFirebase } from './FirebaseProvider';
+import { JournalWorkspace } from './JournalWorkspace';
 import { useApp } from './Providers';
 
-type DashboardTab = 'overview' | 'manuscripts' | 'orders';
+type DashboardTab = 'overview' | 'manuscripts' | 'journal' | 'orders';
 
 const GENRE_OPTIONS: BookCategoryId[] = [
   'belletristik',
@@ -889,6 +891,11 @@ export function AuthorDashboard() {
               [
                 { id: 'overview', label: d.tabs.overview, icon: FolderKanban },
                 { id: 'manuscripts', label: d.tabs.manuscripts, icon: FileText },
+                {
+                  id: 'journal',
+                  label: locale === 'de' ? 'Mein Journal' : 'My Journal',
+                  icon: BookMarked,
+                },
                 { id: 'orders', label: d.tabs.orders, icon: Receipt },
               ] as const
             ).map(({ id, label, icon: Icon }) => {
@@ -916,7 +923,7 @@ export function AuthorDashboard() {
         </div>
 
         {/* Empty State Helper (when no manuscripts exist yet) */}
-        {!loadingData && manuscripts.length === 0 && (
+        {!loadingData && manuscripts.length === 0 && activeTab !== 'journal' && (
           <div className="glass-surface mt-6 rounded-2xl p-8 text-center">
             <BookOpen
               className="mx-auto h-8 w-8 text-[#1B3B5A] dark:text-sky-300"
@@ -1337,6 +1344,19 @@ export function AuthorDashboard() {
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* TAB: Mein Journal (Bearbeitete Versionen & Format-Downloads) */}
+        {activeTab === 'journal' && (
+          <div className="glass-surface mt-6 rounded-2xl p-6 sm:p-8">
+            <Suspense
+              fallback={
+                <div className="h-48 animate-pulse rounded-xl bg-slate-200/70 dark:bg-slate-800/70" />
+              }
+            >
+              <JournalWorkspace embedded />
+            </Suspense>
           </div>
         )}
       </div>

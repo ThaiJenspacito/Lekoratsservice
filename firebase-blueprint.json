@@ -246,6 +246,157 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "JournalVersion": {
+      "title": "JournalVersion",
+      "description": "An edited manuscript version with per-service cost summary and formatted export payload stored under /users/{userId}/journalEntries/{entryId}.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Immutable UID of the journal entry owner."
+        },
+        "orderCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Immutable processing run order code."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Original uploaded file name."
+        },
+        "versionLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^v[0-9]+\\.[0-9]+$",
+          "description": "Immutable sequential version tag (e.g., v1.0, v1.1)."
+        },
+        "textTypeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Selected manuscript genre / text type label."
+        },
+        "interventionDepthLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Selected editorial intervention depth label."
+        },
+        "focusWish": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional editorial focus instruction."
+        },
+        "originalWordCount": {
+          "type": "integer",
+          "description": "Word count of uploaded source manuscript (1 to 300000)."
+        },
+        "editedWordCount": {
+          "type": "integer",
+          "description": "Word count of processed version (1 to 300000)."
+        },
+        "normPages": {
+          "type": "integer",
+          "description": "Normseiten count (1 to 1500)."
+        },
+        "chargedCredits": {
+          "type": "integer",
+          "description": "Total credits charged for selected services (1 to 500000)."
+        },
+        "chargedEur": {
+          "type": "number",
+          "description": "Total EUR amount charged (0.1 to 50000)."
+        },
+        "selectedSkillNumbers": {
+          "type": "array",
+          "description": "Bounded list (1 to 10) of applied skill numbers."
+        },
+        "serviceSummaryText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000,
+          "description": "Formatted per-service cost breakdown and editorial findings summary."
+        },
+        "originalExcerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "Original manuscript excerpt for before/after comparison."
+        },
+        "editedContent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65000,
+          "description": "Processed manuscript text ready for formatted download."
+        },
+        "fillerWordsRemoved": {
+          "type": "integer",
+          "description": "Count of filler words tightened during processing (0 to 100000)."
+        },
+        "typographyFixes": {
+          "type": "integer",
+          "description": "Count of typographic and punctuation fixes applied (0 to 100000)."
+        },
+        "preferredFormat": {
+          "type": "string",
+          "enum": ["doc", "pdf", "rtf", "md", "html", "txt"],
+          "description": "User-selected default export format for this version."
+        },
+        "authorNotes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Personal journal notes added by the author."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ready", "archived"],
+          "description": "Journal entry status. 'archived' is terminal."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when version was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "orderCode",
+        "fileName",
+        "versionLabel",
+        "textTypeLabel",
+        "interventionDepthLabel",
+        "focusWish",
+        "originalWordCount",
+        "editedWordCount",
+        "normPages",
+        "chargedCredits",
+        "chargedEur",
+        "selectedSkillNumbers",
+        "serviceSummaryText",
+        "originalExcerpt",
+        "editedContent",
+        "fillerWordsRemoved",
+        "typographyFixes",
+        "preferredFormat",
+        "authorNotes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -266,6 +417,12 @@
         "$ref": "#/entities/ServiceOrder"
       },
       "description": "Editing service order history records linked to existing manuscripts owned by {userId}."
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/JournalVersion"
+      },
+      "description": "Processed manuscript versions and formatted download archive owned by {userId}."
     }
   }
 }

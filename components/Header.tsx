@@ -142,7 +142,14 @@ export function Header() {
             data-testid="header-lektorat-hub-link"
             className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
           >
-            Lektorat-Kalkulator
+            Kalkulator
+          </Link>
+          <Link
+            href="/journal"
+            data-testid="header-journal-link"
+            className="min-h-[40px] inline-flex items-center hover:text-slate-950 hover:underline hover:underline-offset-4 transition-colors dark:hover:text-white whitespace-nowrap shrink-0"
+          >
+            Journal
           </Link>
           <Link
             href="/shop"
@@ -261,10 +268,18 @@ export function Header() {
               onClick={() => setMobileMenuOpen(false)}
               className="flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-semibold text-[#1B3B5A] hover:bg-slate-100 dark:text-sky-300 dark:hover:bg-white/10"
             >
-              <span>Lektorat-Kalkulator & Guthaben</span>
+              <span>Lektorat-Kalkulator &amp; Guthaben</span>
               <span className="font-mono text-xs tabular-nums">
                 {walletCreditsLabel} Cr. ({walletEuroLabel})
               </span>
+            </Link>
+
+            <Link
+              href="/journal"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center justify-between rounded-lg px-3 text-base font-semibold text-[#1B3B5A] hover:bg-slate-100 dark:text-sky-300 dark:hover:bg-white/10"
+            >
+              <span>Mein Lektorats-Journal</span>
             </Link>
 
             <Link

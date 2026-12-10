@@ -1,0 +1,322 @@
+[
+  {
+    "sort_order": 1,
+    "category": "Buch & Kreatives",
+    "title": "Manuskript-Check & Exposé-Analyse",
+    "hook": "Finde heraus, ob deine Buchidee das Zeug zum Bestseller hat.",
+    "description": "Du steckst mitten im Schreibprozess oder möchtest dein Manuskript bei Verlagen und Agenturen einreichen? Wir analysieren die ersten Seiten und dein Exposé auf Marktpotenzial, Sogwirkung und handwerkliche Stärke.",
+    "features": [
+      "Detailliertes schriftliches Gutachten (3–5 Seiten) zu Plot, Figuren und Stil.",
+      "Probelektorat auf den ersten 5 Normseiten für einen direkten Eindruck."
+    ],
+    "target_audience": "Ideal für: Autoren vor der Verlagssuche oder vor der Buchung eines Komplettlektorats.",
+    "billing_unit": "Pauschal",
+    "price_classic": 189.0,
+    "price_ai_hybrid": 99.0,
+    "is_active": true
+  },
+  {
+    "sort_order": 2,
+    "category": "Buch & Kreatives",
+    "title": "Story- & Plot-Entwicklung",
+    "hook": "Verwandle deine Rohentwürfe in eine fesselnde Geschichte ohne Logiklücken.",
+    "description": "Bevor du an einzelnen Sätzen feilst, muss das Fundament stimmen. Wir begleiten dich von der ersten Idee bis zum fertigen Konzept und sorgen dafür, dass deine Handlung trägt und deine Leser bis zur letzten Seite mitfiebern.",
+    "features": [
+      "Analyse von Spannungsbogen, Erzählperspektive und Erzähltempo (Pacing).",
+      "Konstruktives Feedback zu Figurenmotivation und Worldbuilding."
+    ],
+    "target_audience": "Ideal für: Romanautoren in der Planungs- oder frühen Rohfassungsphase.",
+    "billing_unit": "Pauschal",
+    "price_classic": 290.0,
+    "price_ai_hybrid": 169.0,
+    "is_active": true
+  },
+  {
+    "sort_order": 3,
+    "category": "Buch & Kreatives",
+    "title": "Roman-Inhaltslektorat",
+    "hook": "Der rote Faden für dein Manuskript – tiefgreifend, konstruktiv und genreerfahren.",
+    "description": "Als Autor bist du oft „betriebsblind“ für dein eigenes Werk. Wir lesen deinen fertigen Roman mit dem geschulten Blick eines Verlagslektors, decken Widersprüche auf und heben das volle emotionale Potenzial deiner Geschichte.",
+    "features": [
+      "Prüfung auf Logikfehler, Längen, Plotholes und Glaubwürdigkeit der Dialoge.",
+      "Konkrete Überarbeitungsvorschläge direkt am Rand deines Dokuments."
+    ],
+    "target_audience": "Ideal für: Selfpublisher und Autoren mit einem abgeschlossenen Erstentwurf.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 6.9,
+    "price_ai_hybrid": 3.9,
+    "is_active": true
+  },
+  {
+    "sort_order": 4,
+    "category": "Buch & Kreatives",
+    "title": "Stil- & Dialog-Feinschliff (Line Editing)",
+    "hook": "Gib deinem Text eine unverwechselbare Stimme und maximalen Lesefluss.",
+    "description": "Die Geschichte steht, aber manche Sätze holpern noch? Wir polieren deine Sprache auf Satz- und Absatzebene, streichen unnötige Füllwörter und machen deine Dialoge lebendig und authentisch.",
+    "features": [
+      "Optimierung von Satzbau, Rhythmus, Wortwahl und Bildsprache.",
+      "Beseitigung von Wortwiederholungen und Bandwurmsätzen."
+    ],
+    "target_audience": "Ideal für: Manuskripte, die inhaltlich fertig sind und sprachlich brillieren sollen.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 5.9,
+    "price_ai_hybrid": 3.4,
+    "is_active": true
+  },
+  {
+    "sort_order": 5,
+    "category": "Buch & Kreatives",
+    "title": "Kinder- & Jugendbuch-Lektorat",
+    "hook": "Genau der richtige Ton für junge Leser – altersgerecht, lebendig und fantasievoll.",
+    "description": "Kinder und Jugendliche sind das kritischste Publikum. Wir passen Sprache, Satzlänge und Themenkomplexität exakt an deine Zielgruppe an und achten auf ein harmonisches Zusammenspiel von Text und Illustration.",
+    "features": [
+      "Prüfung von Altersgerechtigkeit, Tonalität und Vorlesbarkeit.",
+      "Abgleich von Textpassagen mit geplanten Bild- oder Szenenwechseln."
+    ],
+    "target_audience": "Ideal für: Bilderbücher, Erstleser-Geschichten, Middle-Grade- und Young-Adult-Romane.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 6.2,
+    "price_ai_hybrid": 3.6,
+    "is_active": true
+  },
+  {
+    "sort_order": 6,
+    "category": "Buch & Kreatives",
+    "title": "Biografie- & Memoiren-Lektorat",
+    "hook": "Deine Lebensgeschichte verdient es, so erzählt zu werden, wie sie wirklich war.",
+    "description": "Wir helfen dir, Erinnerungen in eine packende Struktur zu bringen – ohne dabei deine persönliche Stimme und Authentizität zu verfälschen.",
+    "features": [
+      "Chronologische und dramaturgische Strukturierung deiner Erlebnisse.",
+      "Behutsame sprachliche Glättung und Prüfung historischer Zeitbezüge."
+    ],
+    "target_audience": "Ideal für: Persönliche Memoiren, Familienchroniken und Unternehmensbiografien.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 6.8,
+    "price_ai_hybrid": 3.9,
+    "is_active": true
+  },
+  {
+    "sort_order": 7,
+    "category": "Buch & Kreatives",
+    "title": "Drehbuch- & Bühnen-Check",
+    "hook": "Mach dein Skript bereit für die Leinwand oder die Bühne.",
+    "description": "Ein gutes Drehbuch lebt von starken Bildern, prägnanten Dialogen und perfektem Timing. Wir prüfen dein Skript auf Szenenaufbau, Spielbarkeit und dramaturgische Wucht.",
+    "features": [
+      "Analyse von Szenenübergängen, Subtext und Figurenkonstellation.",
+      "Prüfung der branchenüblichen Formatierung."
+    ],
+    "target_audience": "Ideal für: Film-, Serien- und Theaterautoren vor dem Pitch.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 7.5,
+    "price_ai_hybrid": 4.4,
+    "is_active": true
+  },
+  {
+    "sort_order": 8,
+    "category": "Buch & Kreatives",
+    "title": "Sensitivity Reading",
+    "hook": "Erzähle vielfältige Geschichten – respektvoll, authentisch und frei von Klischees.",
+    "description": "Unbeabsichtigte Stereotypen können Leser verletzen und zu Kritik führen. Unsere spezialisierten Lektoren prüfen dein Manuskript aus Betroffenenperspektive auf sensible Darstellungen marginalisierter Gruppen.",
+    "features": [
+      "Markierung problematischer Formulierungen, Tropes oder Vorurteile.",
+      "Konstruktive Alternativvorschläge für eine authentische Darstellung."
+    ],
+    "target_audience": "Ideal für: Romane, Kinderbücher, Sachbücher und Kampagnentexte.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 5.5,
+    "price_ai_hybrid": 3.2,
+    "is_active": true
+  },
+  {
+    "sort_order": 9,
+    "category": "Studium & Wissenschaft",
+    "title": "Abschlussarbeiten-Lektorat (Bachelor & Master)",
+    "hook": "Sichere dir die Bestnote durch sprachliche Präzision und wissenschaftliche Strenge.",
+    "description": "Nach monatelanger Forschung soll deine Arbeit nicht an Flüchtigkeitsfehlern oder unklaren Formulierungen scheitern. Wir machen deine Thesis formal und sprachlich hieb- und stichfest – zu 100 % regelkonform (kein Ghostwriting).",
+    "features": [
+      "Prüfung von wissenschaftlichem Stil, Argumentationslogik und rotem Faden.",
+      "Kontrolle der Zitierweise (APA, Harvard, Deutsche Zitierweise) und des Literaturverzeichnisses."
+    ],
+    "target_audience": "Ideal für: Bachelor-, Master- und Diplomarbeiten aller Fachrichtungen.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 5.9,
+    "price_ai_hybrid": 3.5,
+    "is_active": true
+  },
+  {
+    "sort_order": 10,
+    "category": "Studium & Wissenschaft",
+    "title": "Dissertations- & Fachartikel-Lektorat",
+    "hook": "Höchste akademische Qualität für deine Promotion oder Publikation.",
+    "description": "Bei Dissertationen und Peer-Review-Artikeln zählt jedes Detail. Unsere akademisch geschulten Lektoren sorgen für absolute terminologische Konsistenz und eine überzeugende wissenschaftliche Argumentation.",
+    "features": [
+      "Tiefenprüfung von Struktur, Fachsprache und Fußnotenapparat.",
+      "Erstellung eines individuellen Stylesheets für einheitliche Schreibweisen."
+    ],
+    "target_audience": "Ideal für: Doktoranden, Habilitanden und Forschende vor der Einreichung.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 7.4,
+    "price_ai_hybrid": 4.3,
+    "is_active": true
+  },
+  {
+    "sort_order": 11,
+    "category": "Studium & Wissenschaft",
+    "title": "Sachbuch- & Ratgeber-Lektorat",
+    "hook": "Mach dein Expertenwissen für deine Leser leicht verständlich und sofort anwendbar.",
+    "description": "Ein erfolgreiches Sachbuch verwandelt komplexes Wissen in echte Aha-Momente. Wir optimieren den didaktischen Aufbau deines Buches, prüfen Fakten und sorgen für maximale Leserbindung.",
+    "features": [
+      "Prüfung auf Verständlichkeit, Struktur, Zwischenüberschriften und Praxisnutzen.",
+      "Stichprobenartiger Faktencheck und Prüfung von Quellenangaben."
+    ],
+    "target_audience": "Ideal für: Coaches, Berater, Experten und Sachbuchautoren.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 6.6,
+    "price_ai_hybrid": 3.8,
+    "is_active": true
+  },
+  {
+    "sort_order": 12,
+    "category": "Studium & Wissenschaft",
+    "title": "Fachlektorat (Medizin, Jura, Technik & IT)",
+    "hook": "Fachliche Exzellenz, geprüft von echten Branchenspezialisten.",
+    "description": "Wenn Fachterminologie exakt sitzen muss, reicht ein allgemeines Lektorat nicht aus. Dein Text wird von einem Lektor mit nachgewiesenem Fachhintergrund geprüft.",
+    "features": [
+      "Kontrolle der korrekten Fachterminologie und inhaltlichen Plausibilität.",
+      "Stilistische Anpassung an das jeweilige Fachpublikum."
+    ],
+    "target_audience": "Ideal für: Medizinische Publikationen, juristische Texte, technische Dokumentationen und Whitepaper.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 8.9,
+    "price_ai_hybrid": 5.2,
+    "is_active": true
+  },
+  {
+    "sort_order": 13,
+    "category": "Business & Web",
+    "title": "Website- & SEO-Text-Optimierung",
+    "hook": "Texte, die bei Google ranken und Besucher in Kunden verwandeln.",
+    "description": "Online-Leser überfliegen Texte in Sekunden. Wir optimieren deine Webseiten und Blogartikel so, dass sie sowohl Suchmaschinen als auch menschliche Leser sofort überzeugen.",
+    "features": [
+      "Optimierung von Zwischenüberschriften, Scanbarkeit und Call-to-Actions (CTAs).",
+      "Organische Integration deiner Fokus-Keywords sowie Prüfung von Meta-Titeln."
+    ],
+    "target_audience": "Ideal für: Unternehmenswebsites, Landingpages, Onlineshops und Corporate Blogs.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 7.9,
+    "price_ai_hybrid": 4.5,
+    "is_active": true
+  },
+  {
+    "sort_order": 14,
+    "category": "Business & Web",
+    "title": "Werbe- & Kampagnentext-Check",
+    "hook": "Jedes Wort ein Treffer – für mehr Klicks, Leads und Verkäufe.",
+    "description": "In der Werbung entscheidet der erste Satz über Erfolg oder Wegklicken. Wir schärfen deine Botschaften, treffen exakt den Nerv deiner Zielgruppe und vermeiden rechtliche Fallstricke.",
+    "features": [
+      "Feinschliff für Slogans, Headlines, Newsletter, Flyer und Social-Media-Ads.",
+      "Prüfung auf Tonalität, Werbewirksamkeit und sprachliche Prägnanz."
+    ],
+    "target_audience": "Ideal für: Marketingteams, Agenturen und Selbstständige vor Kampagnenstart.",
+    "billing_unit": "Pauschal",
+    "price_classic": 149.0,
+    "price_ai_hybrid": 85.0,
+    "is_active": true
+  },
+  {
+    "sort_order": 15,
+    "category": "Business & Web",
+    "title": "Business- & PR-Lektorat",
+    "hook": "Professionelle Unternehmenskommunikation aus einem Guss.",
+    "description": "Ein fehlerfreier, souveräner Auftritt ist die beste Visitenkarte für dein Unternehmen. Wir bringen deine geschäftlichen Dokumente sprachlich auf Top-Niveau.",
+    "features": [
+      "Einhaltung deiner Corporate Language (Firmensprache) und einheitlicher Schreibweisen.",
+      "Prüfung von Geschäftsberichten, Pressemitteilungen, Pitches und Broschüren."
+    ],
+    "target_audience": "Ideal für: Unternehmen, Start-ups, Verbände und PR-Abteilungen.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 8.4,
+    "price_ai_hybrid": 4.9,
+    "is_active": true
+  },
+  {
+    "sort_order": 16,
+    "category": "Business & Web",
+    "title": "KI-Text-Veredelung (AI Humanizing)",
+    "hook": "Mach aus generischen KI-Entwürfen authentische, menschliche Texte.",
+    "description": "Texte aus ChatGPT & Co. klingen oft repetitiv, glattgebügelt oder enthalten versteckte Faktenfehler. Wir verleihen deinen KI-Texten Persönlichkeit, Tiefe und sprachliche Eleganz.",
+    "features": [
+      "Beseitigung typischer KI-Floskeln und monotoner Satzstrukturen.",
+      "Faktencheck, Tonalitätsanpassung und stilistische Veredelung."
+    ],
+    "target_audience": "Ideal für: Content-Creator, Marketer und Unternehmen, die KI-Entwürfe nutzen.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 5.4,
+    "price_ai_hybrid": 2.9,
+    "is_active": true
+  },
+  {
+    "sort_order": 17,
+    "category": "Business & Web",
+    "title": "Übersetzungs-Qualitätscheck (Kollationieren)",
+    "hook": "Damit deine Übersetzung klingt, als wäre sie im Original so geschrieben worden.",
+    "description": "Eine wörtliche Übersetzung wirkt oft hölzern. Wir gleichen deinen übersetzten Text Satz für Satz mit dem fremdsprachigen Original ab und sorgen für idiomatische Perfektion.",
+    "features": [
+      "Prüfung auf Sinnfehler, Auslassungen und kulturelle Nuancen (Lokalisierung).",
+      "Anpassung an den natürlichen Sprachfluss der Zielsprache."
+    ],
+    "target_audience": "Ideal für: Internationale Websites, Produktkataloge, Verträge und übersetzte Bücher.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 6.5,
+    "price_ai_hybrid": 3.7,
+    "is_active": true
+  },
+  {
+    "sort_order": 18,
+    "category": "Business & Web",
+    "title": "Barrierefreie Texte (Leichte Sprache)",
+    "hook": "Mach deine Inhalte für wirklich alle Menschen zugänglich.",
+    "description": "Komplexe Behörden- oder Fachtexte schließen viele Menschen aus. Wir prüfen oder übertragen deine Texte nach den strengen Regelwerken für Leichte bzw. Einfache Sprache.",
+    "features": [
+      "Auflösung verschachtelter Sätze, Erklärung von Fachbegriffen und klare Struktur.",
+      "Einhaltung offizieller Standards für digitale und gedruckte Barrierefreiheit."
+    ],
+    "target_audience": "Ideal für: Behörden, soziale Einrichtungen, Museen und barrierefreie Websites.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 7.2,
+    "price_ai_hybrid": 4.2,
+    "is_active": true
+  },
+  {
+    "sort_order": 19,
+    "category": "Finale Prüfung",
+    "title": "Profi-Korrektorat (Fehlerfrei-Check)",
+    "hook": "Null Toleranz für Tippfehler, Kommafallen und Grammatikpatzer.",
+    "description": "Dein Text ist inhaltlich und stilistisch bereits fertig? Unser Vier-Augen-Prinzip sorgt dafür, dass kein einziger Rechtschreib- oder Zeichensetzungsfehler deinen professionellen Eindruck trübt.",
+    "features": [
+      "Lückenlose Prüfung von Rechtschreibung, Zeichensetzung und Grammatik nach aktuellem Duden.",
+      "Mikrotypografie-Check (korrekte Bindestriche, Anführungszeichen, Leerzeichen)."
+    ],
+    "target_audience": "Ideal für: Alle Texte kurz vor der Veröffentlichung oder Abgabe.",
+    "billing_unit": "Pro Normseite",
+    "price_classic": 3.9,
+    "price_ai_hybrid": 2.2,
+    "is_active": true
+  },
+  {
+    "sort_order": 20,
+    "category": "Finale Prüfung",
+    "title": "Druckfahnen- & Layout-Check",
+    "hook": "Die letzte Sicherheitsstufe vor dem Druck – damit im Satz nichts schiefgeht.",
+    "description": "Beim Übertragen eines Textes ins Layout entstehen oft neue Fehler. Wir prüfen dein fertig gesetztes PDF auf optische und formale Makel, bevor es in die Druckerei geht.",
+    "features": [
+      "Kontrolle von Silbentrennungen, ungünstigen Seitenumbrüchen („Hurenkinder/Schusterjungen“) und Seitenzahlen.",
+      "Abgleich von Inhaltsverzeichnis, Überschriften, Tabellen und Bildunterschriften."
+    ],
+    "target_audience": "Ideal für: Bücher, Magazine, Kataloge und Abschlussarbeiten vor dem Druck.",
+    "billing_unit": "Pro Layout-Seite",
+    "price_classic": 4.5,
+    "price_ai_hybrid": 2.6,
+    "is_active": true
+  }
+]

@@ -9,6 +9,7 @@ export default function createNextConfig(phase: string): NextConfig {
     // Isolate dev server output from production builds (`next build` / `.next`)
     // so concurrent builds never delete or overwrite active dev manifests.
     distDir: isDev ? '.next-dev' : '.next',
+    output: 'standalone',
     reactStrictMode: true,
     eslint: {
       ignoreDuringBuilds: true,
@@ -40,6 +41,9 @@ export default function createNextConfig(phase: string): NextConfig {
           },
         }
       : {
+          experimental: {
+            parallelServerBuildTraces: true,
+          },
           outputFileTracingExcludes: {
             '*': [
               'node_modules/@swc/core*/**',
@@ -51,6 +55,10 @@ export default function createNextConfig(phase: string): NextConfig {
               'node_modules/eslint-config-next/**',
               'node_modules/three/**',
               'node_modules/@react-three/**',
+              'node_modules/pglite-*/**',
+              'node_modules/@electric-sql/**',
+              'node_modules/@dimforge/**',
+              'node_modules/re2/**',
               '.next-dev/**',
               '.playwright-cli/**',
             ],
